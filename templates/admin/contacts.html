@@ -186,10 +186,9 @@
         <button type="submit" class="btn-del">🗑 Delete</button>
       </form>
       <form method="post" action="{{ url_for('admin_block_contact', cid=c.id) }}"
-            data-confirm="Block {{ c.email }}{% if c.ip_address %} (IP {{ c.ip_address }}){% endif %} and delete ALL their messages? Future messages from them will be silently ignored."
-            onsubmit="return confirm(this.dataset.confirm);"
-            style="display:inline;">
-        <button type="submit" class="btn-del" style="margin-left:.4rem;">🚫 Block sender</button>
+            class="block-form" style="display:inline;">
+        <button type="submit" class="btn-del" style="margin-left:.4rem;"
+                title="Block {{ c.email }}{% if c.ip_address %} (IP {{ c.ip_address }}){% endif %} and delete all their messages">🚫 Block sender</button>
       </form>
     </div>
 
@@ -218,5 +217,28 @@
     {% endfor %}
   </div>
 </div>
+
+<script>
+// Two-click confirmation for "Block sender". Deliberately not confirm():
+// browsers that suppress dialogs make confirm() return false silently,
+// which made the button look dead.
+document.querySelectorAll('.block-form').forEach(form => {
+  const btn = form.querySelector('button');
+  const label = btn.innerHTML;
+  let timer;
+  form.addEventListener('submit', e => {
+    if (form.dataset.armed === '1') return;          // second click: submit
+    e.preventDefault();
+    form.dataset.armed = '1';
+    btn.innerHTML = '⚠️ Click again to block &amp; delete all';
+    btn.style.background = '#ef4444'; btn.style.color = '#fff';
+    clearTimeout(timer);
+    timer = setTimeout(() => {                       // disarm after 6s
+      delete form.dataset.armed;
+      btn.innerHTML = label; btn.style.background = ''; btn.style.color = '';
+    }, 6000);
+  });
+});
+</script>
 
 {% endblock %}
