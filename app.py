@@ -84,13 +84,39 @@ SMTP_HOST     = 'smtp.gmail.com'
 SMTP_PORT     = 587
 SMTP_USER     = os.environ.get('SMTP_USER', '')
 SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', '')
+SMTP_TIMEOUT  = 20   # seconds; without it a slow/blocked SMTP server hangs forever
+
+
+def send_email_in_background(fn, *objs):
+    """Run an email-notification function off the request thread.
+
+    Notification emails used to be sent inline, after the record was saved.
+    When Gmail was slow or unreachable the request hung until gunicorn killed
+    the worker: the visitor saw an error although their submission had been
+    saved, so they submitted again, and the admin got the same message over
+    and over. The record is re-loaded inside the thread because the request's
+    ORM objects must not be used from another thread."""
+    refs = [(type(o), o.id) for o in objs]
+
+    def _run():
+        with app.app_context():
+            try:
+                loaded = [db.session.get(cls, oid) for cls, oid in refs]
+                if all(o is not None for o in loaded):
+                    fn(*loaded)
+            except Exception as e:
+                print(f'[EMAIL] Background {fn.__name__} failed: {e}')
+            finally:
+                db.session.remove()
+
+    threading.Thread(target=_run, daemon=True).start()
 
 
 def _smtp_connect():
     """Open+authenticate one SMTP connection, for reuse across a batch of sends.
     Opening a fresh connection per email trips Gmail's abuse/rate limiting on
     bulk sends ("Connection unexpectedly closed")."""
-    server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20)
+    server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT)
     server.ehlo()
     server.starttls()
     server.login(SMTP_USER, SMTP_PASSWORD)
@@ -221,7 +247,7 @@ Submitted : {app_obj.created_at.strftime('%d %B %Y at %H:%M UTC')}
         msg['Cc']      = ', '.join(cc_addrs)
         msg.attach(MIMEText(body, 'plain'))
 
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo()
             server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
@@ -757,7 +783,7 @@ Submitted : {order.created_at.strftime('%d %B %Y at %H:%M UTC')}
         msg['From']    = SMTP_USER
         msg['To']      = ', '.join(NOTIFY_EMAILS)
         msg.attach(MIMEText(body, 'plain'))
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, NOTIFY_EMAILS, msg.as_string())
@@ -799,7 +825,7 @@ Please follow up with this customer as soon as possible.
         msg['From']    = SMTP_USER
         msg['To']      = ', '.join(NOTIFY_EMAILS)
         msg.attach(MIMEText(body, 'plain'))
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, NOTIFY_EMAILS, msg.as_string())
@@ -859,7 +885,7 @@ chinacarsinghana.com · Accra, Ghana
         msg_sp['To']      = sp.email
         msg_sp.attach(MIMEText(sp_body, 'plain'))
 
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, [sp.email], msg_sp.as_string())
@@ -891,7 +917,7 @@ https://chinacarsinghana.com/admin/salespersons
         msg_admin['To']      = ', '.join(NOTIFY_EMAILS)
         msg_admin.attach(MIMEText(admin_body, 'plain'))
 
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, NOTIFY_EMAILS, msg_admin.as_string())
@@ -951,7 +977,7 @@ chinacarsinghana.com · Accra, Ghana
                 msg.attach(MIMEText(body, 'plain'))
 
                 try:
-                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                         server.ehlo(); server.starttls()
                         server.login(SMTP_USER, SMTP_PASSWORD)
                         server.sendmail(SMTP_USER, [sp.email], msg.as_string())
@@ -1025,7 +1051,7 @@ chinacarsinghana.com · Accra, Ghana
                 msg['To']      = a.email
                 msg.attach(MIMEText(body, 'plain'))
                 try:
-                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                         server.ehlo(); server.starttls()
                         server.login(SMTP_USER, SMTP_PASSWORD)
                         server.sendmail(SMTP_USER, [a.email], msg.as_string())
@@ -1084,7 +1110,7 @@ chinacarsinghana.com · Accra, Ghana
                 msg['To']      = a.email
                 msg.attach(MIMEText(body, 'plain'))
                 try:
-                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                         server.ehlo(); server.starttls()
                         server.login(SMTP_USER, SMTP_PASSWORD)
                         server.sendmail(SMTP_USER, [a.email], msg.as_string())
@@ -1449,7 +1475,7 @@ def loan():
         )
         db.session.add(app_obj)
         db.session.commit()
-        send_loan_notification(app_obj)
+        send_email_in_background(send_loan_notification, app_obj)
         flash('Your loan application has been submitted successfully! We will contact you within 24–48 hours.', 'success')
         return redirect(url_for('loan'))
 
@@ -1588,7 +1614,7 @@ def contact():
         )
         db.session.add(c)
         db.session.commit()
-        send_new_contact_alert(c)
+        send_email_in_background(send_new_contact_alert, c)
         flash('Thank you! Your message has been sent. We will be in touch shortly.', 'success')
         return redirect(url_for('contact'))
     return render_template('contact.html')
@@ -1646,7 +1672,7 @@ def order_vehicle(vid):
         )
         db.session.add(order)
         db.session.commit()
-        send_order_notification(order, vehicle)
+        send_email_in_background(send_order_notification, order, vehicle)
         order_type_label = 'test drive' if order.order_type == 'test_drive' else 'order'
         flash(
             f'Your {order_type_label} request for the {vehicle.name} has been submitted! '
@@ -2359,7 +2385,7 @@ Pending/Processing  : {pending_count}
         msg['From']    = SMTP_USER
         msg['To']      = HEAD_OF_SALES_EMAIL
         msg.attach(MIMEText(body, 'plain'))
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo()
             server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
@@ -2461,7 +2487,7 @@ We will be in touch soon. If you have questions, call or WhatsApp us on {BUSINES
 
     def _send():
         try:
-            with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                 server.ehlo(); server.starttls()
                 server.login(SMTP_USER, SMTP_PASSWORD)
                 server.sendmail(SMTP_USER, [recipient], msg.as_string())
@@ -2688,8 +2714,9 @@ def admin_refer_unanswered_contacts():
         flash('SMTP not configured — no emails sent.', 'error')
         return redirect(url_for('admin_contacts'))
 
+    # Only messages that never got a reply (replied customers were being re-emailed)
     contact_ids = [c.id for c in Contact.query.filter(
-        Contact.status != 'referred_to_anthony'
+        Contact.status.notin_(['referred_to_anthony', 'replied'])
     ).all()]
     if not contact_ids:
         flash('No messages found to refer — everyone has already been referred.', 'success')
@@ -2788,7 +2815,7 @@ def admin_reply_contact(cid):
             msg['From']    = SMTP_USER
             msg['To']      = c.email
             msg.attach(MIMEText(body, 'plain'))
-            with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                 server.ehlo()
                 server.starttls()
                 server.login(SMTP_USER, SMTP_PASSWORD)
@@ -2833,7 +2860,7 @@ def admin_add_salesperson():
         db.session.add(sp)
         db.session.commit()
         if sp.email:
-            send_salesperson_welcome(sp)
+            send_email_in_background(send_salesperson_welcome, sp)
             flash(f'Salesperson "{sp.full_name}" added (code {sp.code}) — welcome email sent.', 'success')
         else:
             flash(f'Salesperson "{sp.full_name}" added with code {sp.code}.', 'success')
@@ -2991,7 +3018,7 @@ def sales_register(token=None):
             db.session.commit()
             # Email the salesperson their code + admin notification
             if email:
-                send_salesperson_welcome(sp)
+                send_email_in_background(send_salesperson_welcome, sp)
                 flash(f'Registration successful! Your code is {code}. Check your email for login details.', 'success')
             else:
                 flash(f'Registration successful! Your code is {code}. Please log in.', 'success')
@@ -3081,7 +3108,7 @@ def admin_team_email():
                 part.add_header('Content-Disposition', 'attachment', filename=attachment_filename)
                 msg.attach(part)
             try:
-                with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                     server.ehlo(); server.starttls()
                     server.login(SMTP_USER, SMTP_PASSWORD)
                     server.sendmail(SMTP_USER, [sp.email], msg.as_string())
@@ -3755,7 +3782,7 @@ www.chinacarsinghana.com · Accra, Ghana
             msg.attach(part)
 
             try:
-                with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                     server.ehlo(); server.starttls()
                     server.login(SMTP_USER, SMTP_PASSWORD)
                     server.sendmail(SMTP_USER, [sp.email], msg.as_string())
@@ -3832,7 +3859,7 @@ China Cars in Ghana — Sales Team
                     msg.attach(MIMEText(body, 'plain'))
                     def _send():
                         try:
-                            with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                                 server.ehlo(); server.starttls()
                                 server.login(SMTP_USER, SMTP_PASSWORD)
                                 server.sendmail(SMTP_USER, [sp.email], msg.as_string())
