@@ -1,5 +1,42 @@
 {% extends "base.html" %}
-{% block title %}{{ vehicle.name }} — {{ business.name }}{% endblock %}
+{% block title %}{{ vehicle.name }}{% if vehicle.year %} ({{ vehicle.year }}){% endif %} for Sale in Ghana — Price & Financing | {{ business.name }}{% endblock %}
+{% block meta_description %}{{ vehicle.name }}{% if vehicle.year %} ({{ vehicle.year }}){% endif %} for sale in Accra, Ghana at {{ vehicle.price | ghs }}. {% if vehicle.fuel_type %}{{ vehicle.fuel_type }}, {% endif %}{% if vehicle.transmission %}{{ vehicle.transmission }}. {% endif %}Bank financing available — book a test drive with {{ business.name }}.{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "{{ vehicle.name }}{% if vehicle.year %} ({{ vehicle.year }}){% endif %}",
+  "description": "{{ (vehicle.tagline or vehicle.name) | e }} — Chinese vehicle for sale in Accra, Ghana.",
+  "image": "{{ og_image_url(vehicle.cover) }}",
+  "brand": {"@type": "Brand", "name": "{{ vehicle.name.split(' ')[0] | e }}"},
+  "offers": {
+    "@type": "Offer",
+    "url": "{{ canonical_url }}",
+    "priceCurrency": "GHS",
+    "price": "{{ '%.0f' | format(vehicle.price * USD_TO_GHS) }}",
+    "availability": "https://schema.org/{{ 'InStock' if vehicle.available else 'OutOfStock' }}",
+    "seller": {"@type": "AutoDealer", "name": "{{ business.name }}"}
+  }
+}
+</script>
+{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type"        content="product">
+<meta property="og:site_name"   content="{{ business.name }}">
+<meta property="og:url"         content="{{ canonical_url }}">
+<meta property="og:title"       content="{{ vehicle.name }}{% if vehicle.year %} ({{ vehicle.year }}){% endif %} — {{ business.name }}">
+<meta property="og:description" content="{% if vehicle.tagline %}{{ vehicle.tagline }}. {% endif %}{{ vehicle.price | currency }} ({{ vehicle.price | ghs }}). {% if vehicle.fuel_type %}{{ vehicle.fuel_type }}. {% endif %}{% if vehicle.transmission %}{{ vehicle.transmission }}.{% endif %} Available at {{ business.name }}, Accra Ghana.">
+<meta property="og:image"       content="{{ og_image_url(vehicle.cover) }}">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale"      content="en_GH">
+{% endblock %}
+{% block tw_title %}{{ vehicle.name }}{% if vehicle.year %} ({{ vehicle.year }}){% endif %} — {{ business.name }}{% endblock %}
+{% block tw_desc %}{{ vehicle.price | currency }} · {% if vehicle.fuel_type %}{{ vehicle.fuel_type }} · {% endif %}{% if vehicle.transmission %}{{ vehicle.transmission }} · {% endif %}Available in Accra, Ghana.{% endblock %}
+{% block tw_image %}{{ og_image_url(vehicle.cover) }}{% endblock %}
 
 {% block content %}
 <div class="detail-page">
@@ -9,7 +46,7 @@
     {% set imgs = vehicle.get_images() %}
     {% if imgs %}
     <div style="position:relative;">
-      <img src="{{ url_for('static', filename=imgs[0]) }}" alt="{{ vehicle.name }}" class="detail-main-image" id="detailMainImg">
+      <img src="{{ media_url(imgs[0]) }}" alt="{{ vehicle.name }}" class="detail-main-image" id="detailMainImg">
       <div class="gallery-nav">
         <button class="gallery-btn" id="galleryPrev">‹</button>
         <button class="gallery-btn" id="galleryNext">›</button>
@@ -18,7 +55,7 @@
     {% if imgs | length > 1 %}
     <div class="gallery-thumbs">
       {% for img in imgs %}
-      <img src="{{ url_for('static', filename=img) }}" alt="Photo {{ loop.index }}"
+      <img src="{{ media_url(img) }}" alt="Photo {{ loop.index }}"
            class="gallery-thumb {% if loop.first %}active{% endif %}">
       {% endfor %}
     </div>
@@ -93,6 +130,20 @@
       </div>
       {% endif %}
 
+      <!-- Financing Plans -->
+      {% set fin_plans = vehicle.get_financing_plan() %}
+      {% if fin_plans %}
+      <div class="features-section reveal">
+        <h2 class="features-title">💳 Financing Plans</h2>
+        <ul class="features-list" style="background:var(--light);border-radius:12px;padding:1.25rem 1.5rem;">
+          {% for line in fin_plans %}
+          <li class="feature-item" style="margin-bottom:.5rem;"><span class="feature-icon">💰</span> {{ line }}</li>
+          {% endfor %}
+        </ul>
+        <p style="font-size:.78rem;color:var(--mid);margin-top:.5rem;">Terms and conditions applied. Contact us to confirm current availability of these plans.</p>
+      </div>
+      {% endif %}
+
       <!-- Videos -->
       {% set vids = vehicle.get_videos() %}
       {% if vids %}
@@ -102,7 +153,7 @@
           {% for vid in vids %}
           <div class="video-wrap">
             <video controls preload="none">
-              <source src="{{ url_for('static', filename=vid) }}">
+              <source src="{{ media_url(vid) }}">
               Your browser does not support video.
             </video>
           </div>
@@ -131,13 +182,13 @@
             🏦 Apply for Loan
           </a>
           <a href="https://wa.me/{{ business.whatsapp }}?text=Hi!%20I'm%20interested%20in%20the%20{{ vehicle.name | urlencode }}%20listed%20at%20{{ vehicle.price | currency | urlencode }}"
-             class="btn-full outline" target="_blank">
+             class="btn-full outline js-wa-track" data-wa-context="Vehicle Detail: {{ vehicle.name }}" data-vehicle-id="{{ vehicle.id }}" target="_blank">
             💬 WhatsApp Us
           </a>
         </div>
         <div class="share-btns">
-          <button class="share-btn" onclick="navigator.clipboard.writeText(window.location.href); alert('Link copied!')">🔗 Copy Link</button>
-          <a href="https://wa.me/?text={{ vehicle.name | urlencode }}%20{{ request.url | urlencode }}" class="share-btn" target="_blank">📤 Share</a>
+          <button class="share-btn" onclick="navigator.clipboard.writeText('{{ canonical_url }}'); alert('Link copied!')">🔗 Copy Link</button>
+          <a href="https://wa.me/?text={{ vehicle.name | urlencode }}%20{{ canonical_url | urlencode }}" class="share-btn" target="_blank">📤 Share</a>
         </div>
         <div style="margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid #f3f4f6; font-size:.8rem; color:var(--mid); line-height:1.6;">
           📞 Call us: <a href="tel:{{ business.phone }}" style="color:var(--blue);font-weight:600;">{{ business.phone }}</a><br>
@@ -156,7 +207,7 @@
       <div class="product-card reveal">
         <div class="card-image-wrap">
           {% if v.cover %}
-          <img src="{{ url_for('static', filename=v.cover) }}" alt="{{ v.name }}" loading="lazy">
+          <img src="{{ media_url(v.cover) }}" alt="{{ v.name }}" loading="lazy">
           {% else %}
           <div class="card-no-image">🚗</div>
           {% endif %}

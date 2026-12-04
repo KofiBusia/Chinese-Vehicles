@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ business.name }} — Drive Excellence. Power the Future.{% endblock %}
+{% block title %}China Cars in Ghana — Buy Chinese Cars & Solar Systems in Accra | Bank Financing{% endblock %}
+{% block meta_description %}Buy brand new Chinese cars, SUVs and pickups in Ghana at affordable prices. Solar energy systems for homes & businesses. Republic Bank & Access Bank financing, free solar sizing calculator, nationwide delivery from Accra.{% endblock %}
 {% block nav_class %}dark-mode{% endblock %}
 
 {% block content %}
@@ -11,9 +12,36 @@
     <p class="hero-eyebrow">Welcome to {{ business.name }}</p>
     <h1 class="hero-title">Drive Excellence.<br>Power the Future.</h1>
     <p class="hero-sub">Premium vehicles and solar energy solutions — engineered for your lifestyle.</p>
+
+    <div style="margin:1.5rem 0 1.75rem;display:inline-block;background:linear-gradient(135deg,rgba(51,204,0,.18),rgba(51,204,0,.08));border:2px solid rgba(51,204,0,.55);border-radius:12px;padding:.9rem 1.5rem;max-width:560px;text-align:left;">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#33CC00;margin-bottom:.45rem;">🚢 Zero Middlemen. Maximum Savings.</div>
+      <div style="font-size:1.08rem;font-weight:800;color:white;line-height:1.5;">
+        We import <span style="color:#55E600;">directly from China</span> and clear straight from the port —<br>
+        <span style="color:#55E600;">no agents, no markups, no middlemen.</span>
+      </div>
+      <div style="font-size:.82rem;color:rgba(255,255,255,.65);margin-top:.5rem;line-height:1.6;">
+        You deal directly with us. That's how we keep prices lower than anyone else in Ghana.
+      </div>
+    </div>
+
+    <div style="margin:0 0 1.75rem;display:flex;align-items:center;gap:.9rem;background:rgba(26,86,219,.14);border:2px solid rgba(79,142,247,.55);border-radius:12px;padding:.8rem 1.4rem;max-width:560px;text-align:left;">
+      <img src="{{ url_for('static', filename='img/anthony-eduafo.jpg') }}" alt="Anthony Eduafo — Head of Sales" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.3);">
+      <div>
+        <div style="font-size:.95rem;font-weight:700;color:white;line-height:1.4;">
+          Can't find your model? <span style="color:#4f8ef7;">We'll special-order any Chinese vehicle for you.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.6rem;margin-top:.5rem;flex-wrap:wrap;">
+          <span style="font-size:.78rem;color:rgba(255,255,255,.6);">Talk to <strong style="color:white;">Anthony</strong>, Head of Sales:</span>
+          <a href="tel:0536971740" style="font-size:.78rem;color:white;text-decoration:none;font-weight:600;">📞 0536 971 740</a>
+          <a href="https://wa.me/233536971740?text=Hi%2C%20I%27d%20like%20to%20place%20a%20special%20order%20for%20a%20Chinese%20vehicle." target="_blank" class="js-wa-track" data-wa-context="Hero — Special Order Card" style="display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .7rem;background:#25d366;color:white;border-radius:5px;font-weight:600;font-size:.78rem;text-decoration:none;">💬 WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
     <div class="hero-actions">
       <a href="{{ url_for('vehicles') }}" class="btn-hero-primary">Explore Vehicles</a>
       <a href="{{ url_for('solar') }}" class="btn-hero-secondary">Solar Systems</a>
+      <a href="#special-order" class="btn-hero-secondary">Special-Order a Vehicle</a>
     </div>
   </div>
   <div class="scroll-indicator">
@@ -26,7 +54,7 @@
 {% if newest_vehicle %}
 <section class="hero-screen" id="latest-arrival">
   {% if newest_vehicle.cover %}
-  <img src="{{ url_for('static', filename=newest_vehicle.cover) }}" alt="{{ newest_vehicle.name }}" class="hero-bg">
+  <img src="{{ media_url(newest_vehicle.cover) }}" alt="{{ newest_vehicle.name }}" class="hero-bg">
   <div class="hero-overlay"></div>
   {% else %}
   <div class="hero-gradient" style="background: linear-gradient(135deg, #0d0d14, #1a2744);"></div>
@@ -55,7 +83,7 @@
   </div>
   <div class="finance-strip">
     Listed: {{ newest_vehicle.created_at.strftime('%B %d, %Y') }} &nbsp;|&nbsp;
-    <a href="{{ url_for('loan') }}">Loans available through Republic Bank →</a>
+    <a href="{{ url_for('loan') }}">Financing via Republic Bank or Access Bank →</a>
   </div>
 </section>
 {% endif %}
@@ -65,10 +93,10 @@
 {% set is_light = loop.index % 2 == 0 %}
 <section class="hero-screen {% if is_light %}hero-light{% endif %}" id="vehicle-{{ vehicle.id }}">
   {% if vehicle.cover %}
-  <img src="{{ url_for('static', filename=vehicle.cover) }}" alt="{{ vehicle.name }}" class="hero-bg">
+  <img src="{{ media_url(vehicle.cover) }}" alt="{{ vehicle.name }}" class="hero-bg">
   <div class="hero-overlay"></div>
   {% else %}
-  <div class="hero-gradient" style="background: linear-gradient(135deg, #0d0d14, #0f2744);"></div>
+  <div class="hero-gradient" style="background: linear-gradient(135deg, #0a0f05, #0c2200);"></div>
   {% endif %}
   <div class="hero-content reveal">
     <p class="hero-eyebrow">{{ vehicle.category or 'Vehicle' }} — {{ vehicle.year or '' }}</p>
@@ -84,14 +112,14 @@
       <a href="{{ url_for('vehicle_detail', vid=vehicle.id) }}" class="btn-hero-secondary">View Details</a>
     </div>
   </div>
-  <div class="finance-strip">Starting from <strong>{{ vehicle.price | currency }}</strong> &nbsp;|&nbsp; <a href="{{ url_for('loan') }}">Loans available through Republic Bank →</a></div>
+  <div class="finance-strip">Starting from <strong>{{ vehicle.price | currency }}</strong> &nbsp;|&nbsp; <a href="{{ url_for('loan') }}">Financing via Republic Bank or Access Bank →</a></div>
 </section>
 {% endfor %}
 
 {% if not featured_vehicles %}
 <!-- No featured vehicles yet — show placeholder -->
-<section class="hero-screen" style="background: linear-gradient(135deg, #0d0d14 0%, #111827 50%, #0f2744 100%);">
-  <div class="hero-gradient" style="background: radial-gradient(ellipse at 50% 50%, rgba(26,86,219,.1), transparent 60%);"></div>
+<section class="hero-screen" style="background: linear-gradient(135deg, #0a0f05 0%, #0f1a08 50%, #0c2200 100%);">
+  <div class="hero-gradient" style="background: radial-gradient(ellipse at 50% 50%, rgba(51,204,0,.12), transparent 60%);"></div>
   <div class="hero-content reveal">
     <p class="hero-eyebrow">Our Inventory</p>
     <h2 class="hero-title">Premium Vehicles<br>Await You</h2>
@@ -108,7 +136,7 @@
 {% for solar in featured_solar %}
 <section class="hero-screen hero-solar">
   {% if solar.cover %}
-  <img src="{{ url_for('static', filename=solar.cover) }}" alt="{{ solar.name }}" class="hero-bg">
+  <img src="{{ media_url(solar.cover) }}" alt="{{ solar.name }}" class="hero-bg">
   <div class="hero-overlay"></div>
   {% else %}
   <div class="hero-gradient" style="background: radial-gradient(ellipse at 40% 60%, rgba(229,90,0,.2), transparent 60%);"></div>
@@ -127,7 +155,7 @@
       <a href="{{ url_for('solar_detail', sid=solar.id) }}" class="btn-hero-secondary">Learn More</a>
     </div>
   </div>
-  <div class="finance-strip">From <strong>{{ solar.price | currency }}</strong> &nbsp;|&nbsp; <a href="{{ url_for('loan') }}">Republic Bank financing available →</a></div>
+  <div class="finance-strip">From <strong>{{ solar.price | currency }}</strong> &nbsp;|&nbsp; <a href="{{ url_for('loan') }}">Financing via Republic Bank or Access Bank →</a></div>
 </section>
 {% endfor %}
 
@@ -184,7 +212,7 @@
       <div class="product-card reveal reveal-delay-{{ loop.index0 % 4 }}">
         <div class="card-image-wrap">
           {% if vehicle.cover %}
-          <img src="{{ url_for('static', filename=vehicle.cover) }}" alt="{{ vehicle.name }}" loading="lazy">
+          <img src="{{ media_url(vehicle.cover) }}" alt="{{ vehicle.name }}" loading="lazy">
           {% else %}
           <div class="card-no-image">🚗<span>No Image</span></div>
           {% endif %}
@@ -232,7 +260,7 @@
       <div class="product-card reveal reveal-delay-{{ loop.index0 % 4 }}">
         <div class="card-image-wrap">
           {% if sol.cover %}
-          <img src="{{ url_for('static', filename=sol.cover) }}" alt="{{ sol.name }}" loading="lazy">
+          <img src="{{ media_url(sol.cover) }}" alt="{{ sol.name }}" loading="lazy">
           {% else %}
           <div class="card-no-image solar">☀️<span>Solar System</span></div>
           {% endif %}
@@ -264,17 +292,684 @@
 </section>
 {% endif %}
 
-<!-- ── FINANCE CTA ── -->
-<section class="finance-cta">
-  <div class="reveal">
-    <p style="font-size:.8rem; letter-spacing:.15em; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:.75rem;">In partnership with</p>
-    <div style="display:flex; align-items:center; justify-content:center; gap:.75rem; margin-bottom:1.5rem;">
-      <div style="width:40px;height:40px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.7rem;color:var(--blue);">RB</div>
-      <span style="font-size:1.3rem;font-weight:700;color:white;">Republic Bank</span>
+<!-- ── SOLAR SIZING CALCULATOR ── -->
+<section id="solar-calculator" style="background:linear-gradient(180deg,#060d02 0%,#0a1405 50%,#060d02 100%);padding:5rem 1.5rem;position:relative;overflow:hidden;">
+  <!-- bg glows -->
+  <div style="position:absolute;top:-80px;right:-80px;width:500px;height:500px;background:radial-gradient(circle,rgba(51,204,0,.12),transparent 65%);pointer-events:none;"></div>
+  <div style="position:absolute;bottom:-60px;left:-60px;width:400px;height:400px;background:radial-gradient(circle,rgba(51,204,0,.08),transparent 65%);pointer-events:none;"></div>
+
+  <div style="max-width:1100px;margin:0 auto;position:relative;">
+
+    <!-- Header -->
+    <div style="text-align:center;margin-bottom:3rem;" class="reveal">
+      <p style="font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:#33CC00;font-weight:700;margin-bottom:.75rem;">FREE TOOL</p>
+      <h2 style="font-family:var(--font-head);font-size:clamp(2rem,4.5vw,3.2rem);font-weight:900;color:white;line-height:1.1;letter-spacing:-.03em;margin-bottom:1rem;">
+        Solar System<br><span style="color:#33CC00;">Sizing Calculator</span>
+      </h2>
+      <p style="font-size:1rem;color:rgba(255,255,255,.6);max-width:580px;margin:0 auto;line-height:1.7;">
+        Enter your appliances and we'll instantly calculate the exact panels, batteries and inverter you need — with estimated Galaxy Solar prices.
+      </p>
     </div>
-    <h2>Drive Today.<br>Pay Over Time.</h2>
-    <p>Flexible financing solutions for vehicles and solar systems through Republic Bank. Competitive rates, quick approval.</p>
-    <a href="{{ url_for('loan') }}" class="btn-finance">Apply for a Loan</a>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;" id="calc-grid">
+
+      <!-- ── LEFT: INPUT PANEL ── -->
+      <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.75rem;" class="reveal">
+
+        <!-- Step 1 label -->
+        <p style="font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#33CC00;font-weight:700;margin-bottom:1rem;">Step 1 — Select Your Appliances</p>
+
+        <!-- Quick-add preset buttons -->
+        <div style="margin-bottom:1.25rem;">
+          <p style="font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:.6rem;">Quick add:</p>
+          <div id="preset-btns" style="display:flex;flex-wrap:wrap;gap:.4rem;"></div>
+        </div>
+
+        <!-- Custom appliance row -->
+        <div style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:1rem;margin-bottom:1rem;">
+          <p style="font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.7rem;">Add Custom Appliance</p>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:.5rem;align-items:end;">
+            <div>
+              <label style="font-size:.7rem;color:rgba(255,255,255,.4);display:block;margin-bottom:.25rem;">Appliance Name</label>
+              <input id="c-name" type="text" placeholder="e.g. Water Pump" style="width:100%;padding:.55rem .7rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:7px;color:white;font-size:.85rem;font-family:inherit;outline:none;">
+            </div>
+            <div>
+              <label style="font-size:.7rem;color:rgba(255,255,255,.4);display:block;margin-bottom:.25rem;">Watts</label>
+              <input id="c-watts" type="number" placeholder="750" min="1" style="width:100%;padding:.55rem .7rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:7px;color:white;font-size:.85rem;font-family:inherit;outline:none;">
+            </div>
+            <div>
+              <label style="font-size:.7rem;color:rgba(255,255,255,.4);display:block;margin-bottom:.25rem;">Hrs/day</label>
+              <input id="c-hours" type="number" placeholder="4" min="0.1" max="24" step="0.5" style="width:100%;padding:.55rem .7rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:7px;color:white;font-size:.85rem;font-family:inherit;outline:none;">
+            </div>
+            <button onclick="calcAddCustom()" style="padding:.55rem .9rem;background:#33CC00;border:none;border-radius:7px;color:white;font-size:1.1rem;font-weight:700;cursor:pointer;line-height:1;">+</button>
+          </div>
+        </div>
+
+        <!-- Appliance list table -->
+        <div id="appliance-table-wrap" style="display:none;margin-bottom:1rem;">
+          <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+            <thead>
+              <tr style="color:rgba(255,255,255,.4);text-transform:uppercase;font-size:.68rem;letter-spacing:.07em;border-bottom:1px solid rgba(255,255,255,.08);">
+                <th style="text-align:left;padding:.4rem .3rem;">Appliance</th>
+                <th style="text-align:center;padding:.4rem .3rem;">W</th>
+                <th style="text-align:center;padding:.4rem .3rem;">Qty</th>
+                <th style="text-align:center;padding:.4rem .3rem;">Hrs</th>
+                <th style="text-align:right;padding:.4rem .3rem;">kWh/d</th>
+                <th style="padding:.4rem .3rem;"></th>
+              </tr>
+            </thead>
+            <tbody id="appliance-tbody"></tbody>
+          </table>
+          <div id="daily-total-row" style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(51,204,0,.3);margin-top:.5rem;padding-top:.6rem;">
+            <span style="font-size:.78rem;color:rgba(255,255,255,.5);">Total Daily Energy</span>
+            <span id="daily-total-val" style="font-size:1rem;font-weight:700;color:#33CC00;">0.00 kWh</span>
+          </div>
+        </div>
+
+        <!-- Quantity controls in table handled inline -->
+
+        <!-- Step 2: Preferences -->
+        <p style="font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#33CC00;font-weight:700;margin-bottom:.75rem;margin-top:1.25rem;">Step 2 — Battery Preference</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.5rem;">
+          <label id="lbl-gel" style="display:flex;align-items:flex-start;gap:.65rem;background:rgba(255,255,255,.05);border:2px solid #33CC00;border-radius:10px;padding:.85rem;cursor:pointer;">
+            <input type="radio" name="batt-type" value="gel" checked onchange="calcSetBatt(this)" style="margin-top:.15rem;accent-color:#33CC00;">
+            <div>
+              <div style="font-weight:700;color:white;font-size:.85rem;">GEL Battery</div>
+              <div style="font-size:.72rem;color:rgba(255,255,255,.45);margin-top:.2rem;">Budget-friendly · RITAR brand · 5yr life</div>
+            </div>
+          </label>
+          <label id="lbl-lifepo" style="display:flex;align-items:flex-start;gap:.65rem;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:10px;padding:.85rem;cursor:pointer;">
+            <input type="radio" name="batt-type" value="lifepo" onchange="calcSetBatt(this)" style="margin-top:.15rem;accent-color:#33CC00;">
+            <div>
+              <div style="font-weight:700;color:white;font-size:.85rem;">LiFePO₄</div>
+              <div style="font-size:.72rem;color:rgba(255,255,255,.45);margin-top:.2rem;">Premium · Galaxy Energy · 10yr life</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Calculate button -->
+        <button onclick="calcGenerate()" id="calc-btn" style="width:100%;padding:1rem;background:linear-gradient(135deg,#33CC00,#28A800);color:white;border:none;border-radius:10px;font-size:1rem;font-weight:800;cursor:pointer;letter-spacing:.02em;box-shadow:0 4px 20px rgba(51,204,0,.35);transition:transform .15s,box-shadow .15s;font-family:inherit;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 28px rgba(51,204,0,.5)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(51,204,0,.35)'">
+          ⚡ Generate My Solar Quote
+        </button>
+        <p id="calc-error" style="color:#ff6b6b;font-size:.78rem;text-align:center;margin-top:.5rem;display:none;">Please add at least one appliance first.</p>
+      </div>
+
+      <!-- ── RIGHT: INVOICE PANEL ── -->
+      <div id="invoice-panel" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:1.75rem;color:#111827;" class="reveal reveal-delay-1">
+
+        <!-- Placeholder state -->
+        <div id="invoice-placeholder" style="text-align:center;padding:3rem 1rem;">
+          <div style="font-size:3.5rem;margin-bottom:1rem;opacity:.35;">☀️</div>
+          <p style="color:#6b7280;font-size:.9rem;line-height:1.6;">Add your appliances and click<br><strong style="color:#111827;">Generate My Solar Quote</strong></p>
+        </div>
+
+        <!-- Invoice (hidden until generated) -->
+        <div id="invoice-content" style="display:none;">
+          <!-- Invoice header -->
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid #e5e7eb;">
+            <div>
+              <img src="{{ url_for('static', filename='img/galaxy-logo.png') }}" alt="Galaxy Solar" style="height:32px;width:auto;border-radius:4px;margin-bottom:.5rem;display:block;">
+              <p style="font-size:.72rem;color:#4b5563;">Galaxy Energy Company Ltd</p>
+              <p style="font-size:.72rem;color:#4b5563;">www.galaxysolartech.com</p>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:.7rem;color:#1a7a00;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">SYSTEM QUOTE</div>
+              <div id="inv-date" style="font-size:.72rem;color:#4b5563;margin-top:.2rem;"></div>
+              <div id="inv-ref" style="font-size:.68rem;color:#6b7280;margin-top:.1rem;"></div>
+            </div>
+          </div>
+
+          <!-- System summary chips -->
+          <div id="inv-chips" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem;"></div>
+
+          <!-- Line items table -->
+          <table style="width:100%;border-collapse:collapse;font-size:.8rem;margin-bottom:.75rem;">
+            <thead>
+              <tr style="color:#6b7280;text-transform:uppercase;font-size:.65rem;letter-spacing:.07em;border-bottom:1px solid #e5e7eb;">
+                <th style="text-align:left;padding:.4rem .25rem;">#</th>
+                <th style="text-align:left;padding:.4rem .25rem;">Component</th>
+                <th style="text-align:left;padding:.4rem .25rem;">Specification</th>
+                <th style="text-align:center;padding:.4rem .25rem;">Qty</th>
+                <th style="text-align:right;padding:.4rem .25rem;">Unit (GH₵)</th>
+                <th style="text-align:right;padding:.4rem .25rem;">Total (GH₵)</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+
+          <!-- Subtotals -->
+          <div style="border-top:1px solid #e5e7eb;padding-top:.75rem;">
+            <div style="display:flex;justify-content:space-between;font-size:.8rem;color:#4b5563;margin-bottom:.3rem;">
+              <span>Equipment Subtotal</span><span id="inv-subtotal"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.8rem;color:#4b5563;margin-bottom:.5rem;">
+              <span>Installation &amp; Accessories</span><span id="inv-install"></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800;color:#111827;border-top:2px solid #33CC00;padding-top:.6rem;margin-top:.2rem;">
+              <span>TOTAL</span><span id="inv-total" style="color:#1a7a00;"></span>
+            </div>
+          </div>
+
+          <!-- Energy summary -->
+          <div id="inv-energy-box" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:.75rem 1rem;margin-top:1rem;font-size:.78rem;">
+            <div style="font-weight:700;color:#1a7a00;margin-bottom:.4rem;">System Summary</div>
+            <div id="inv-energy-detail" style="color:#374151;line-height:1.7;"></div>
+          </div>
+
+          <!-- Advisor card (shown when link was shared by a salesperson) -->
+          <div id="inv-advisor" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:.85rem 1rem;margin-top:.85rem;">
+            <p style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:#1a7a00;font-weight:700;margin-bottom:.5rem;">Your Solar Advisor</p>
+            <div style="display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;">
+              <div id="inv-advisor-avatar" style="width:40px;height:40px;border-radius:50%;background:#33CC00;color:white;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex-shrink:0;"></div>
+              <div style="flex:1;min-width:120px;">
+                <div id="inv-advisor-name" style="font-weight:700;color:#111827;font-size:.88rem;"></div>
+                <div id="inv-advisor-code" style="font-size:.72rem;color:#4b5563;margin-top:.1rem;"></div>
+              </div>
+              <a id="inv-advisor-wa" href="#" target="_blank" style="display:flex;align-items:center;gap:.4rem;padding:.5rem .9rem;background:#22c55e;color:white;border-radius:7px;font-size:.78rem;font-weight:700;text-decoration:none;white-space:nowrap;">
+                💬 WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <!-- Disclaimer -->
+          <p style="font-size:.68rem;color:#6b7280;line-height:1.5;margin-top:.85rem;">
+            Prices in GH₵ as at June 2026. Quote valid 14 days. Installation in Greater Accra; other regions subject to transport supplement. 5-year system warranty; panels 10-year warranty.
+          </p>
+
+          <!-- Action buttons -->
+          <div style="display:flex;gap:.6rem;margin-top:1.1rem;flex-wrap:wrap;">
+            <a href="{{ url_for('contact') }}" style="flex:1;min-width:120px;padding:.75rem;background:#33CC00;color:white;border:none;border-radius:8px;font-size:.85rem;font-weight:700;text-align:center;text-decoration:none;display:block;">
+              Order This System
+            </a>
+            <button onclick="calcShare()" id="share-btn" style="flex:1;min-width:120px;padding:.75rem;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;color:#15803d;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit;">
+              🔗 Share Quote
+            </button>
+            <button onclick="calcPrint()" style="flex:1;min-width:120px;padding:.75rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;color:#111827;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit;">
+              Print / Save PDF
+            </button>
+          </div>
+          <!-- Share confirmation toast -->
+          <div id="share-toast" style="display:none;margin-top:.6rem;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:.55rem .9rem;font-size:.78rem;color:#15803d;text-align:center;">
+            ✅ Link copied to clipboard! Share it on WhatsApp or anywhere.
+          </div>
+        </div>
+      </div>
+    </div><!-- /calc-grid -->
+  </div><!-- /max-width -->
+</section>
+
+<style>
+/* calculator responsive */
+@media(max-width:768px){
+  #calc-grid{grid-template-columns:1fr!important;}
+}
+#preset-btns button{
+  padding:.35rem .75rem;
+  background:rgba(51,204,0,.12);
+  border:1px solid rgba(51,204,0,.3);
+  border-radius:20px;
+  color:rgba(255,255,255,.8);
+  font-size:.75rem;
+  cursor:pointer;
+  font-family:inherit;
+  transition:background .15s,color .15s;
+}
+#preset-btns button:hover{background:rgba(51,204,0,.28);color:white;}
+#appliance-tbody tr td{padding:.45rem .3rem;border-bottom:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.8);}
+#inv-tbody tr td{padding:.4rem .25rem;border-bottom:1px solid #f3f4f6;color:#111827;}
+#inv-tbody tr:last-child td{border-bottom:none;}
+.inv-chip{padding:.25rem .7rem;background:#f0fdf4;border:1px solid #86efac;border-radius:20px;font-size:.72rem;color:#15803d;font-weight:600;}
+</style>
+
+<script>
+// ── SOLAR CALCULATOR DATA ──
+const PRESETS = [
+  {name:'Refrigerator',w:150,h:24},{name:'Deep Freezer',w:100,h:24},
+  {name:'LED Bulb',w:10,h:6},{name:'Ceiling Fan',w:75,h:8},
+  {name:'Standing Fan',w:65,h:8},{name:'LED TV 32"',w:50,h:6},
+  {name:'LED TV 55"',w:100,h:6},{name:'DSTV/Decoder',w:25,h:6},
+  {name:'Laptop',w:65,h:6},{name:'Phone Charger',w:10,h:3},
+  {name:'Air Con 1HP',w:900,h:8},{name:'Air Con 1.5HP',w:1400,h:8},
+  {name:'Air Con 2HP',w:1800,h:8},{name:'Water Pump',w:750,h:3},
+  {name:'Washing Machine',w:500,h:1},{name:'Microwave',w:1200,h:0.5},
+  {name:'Electric Iron',w:1000,h:0.5},{name:'Security Lights',w:20,h:12},
+];
+
+const PRODUCTS = {
+  panel:       {name:'JINKO Solar Panel',spec:'620W Mono PERC',unit:1800},
+  gel200:      {name:'RITAR GEL Battery',spec:'12V 200AH GEL Deep Cycle',unit:4600},
+  lifepo280:   {name:'Galaxy Energy LiFePO₄',spec:'12.8V 280AH (3.58kWh)',unit:7800},
+  lifepo51v:   {name:'Galaxy Energy LiFePO₄',spec:'51.2V 300AH (15.36kWh)',unit:30000},
+  inv_1k2:     {name:'Galaxy Solar Inverter',spec:'1.2KW Pure Sine Wave · Built-in MPPT',unit:2775},
+  inv_3k6:     {name:'Galaxy Solar Inverter',spec:'3.6KW Pure Sine Wave · Built-in MPPT',unit:4200},
+  inv_5k5:     {name:'Galaxy Solar Inverter',spec:'5.5KW Hybrid · Built-in MPPT',unit:4200},
+  inv_5k_4g:   {name:'Galaxy Solar Inverter',spec:'5KW 4th Gen WiFi+GPS · Built-in MPPT',unit:14500},
+  inv_6k_4g:   {name:'Galaxy Solar Inverter',spec:'6KW 4th Gen WiFi+GPS · Built-in MPPT',unit:16500},
+  inv_8k5:     {name:'Galaxy Solar Inverter',spec:'8.5KW Hybrid · Built-in MPPT',unit:10215},
+};
+
+// state
+let appliances = [];
+let battType = 'gel';
+
+
+function calcSetBatt(el){
+  battType = el.value;
+  document.getElementById('lbl-gel').style.borderColor   = battType==='gel'   ? '#33CC00' : 'rgba(255,255,255,.12)';
+  document.getElementById('lbl-lifepo').style.borderColor= battType==='lifepo'? '#33CC00' : 'rgba(255,255,255,.12)';
+}
+
+function calcAddCustom(){
+  const n = document.getElementById('c-name').value.trim();
+  const w = parseFloat(document.getElementById('c-watts').value);
+  const h = parseFloat(document.getElementById('c-hours').value);
+  if(!n || !w || !h){ alert('Please fill in name, watts and hours.'); return; }
+  calcAddAppliance(n, w, h, 1);
+  document.getElementById('c-name').value='';
+  document.getElementById('c-watts').value='';
+  document.getElementById('c-hours').value='';
+}
+
+function calcAddAppliance(name,watts,hours,qty){
+  // check if already exists → increment qty
+  const existing = appliances.find(a=>a.name===name);
+  if(existing){ existing.qty++; }
+  else { appliances.push({name,watts,hours,qty}); }
+  calcRenderTable();
+}
+
+function calcRemove(idx){
+  appliances.splice(idx,1);
+  calcRenderTable();
+}
+
+function calcChangeQty(idx,delta){
+  appliances[idx].qty = Math.max(1, appliances[idx].qty + delta);
+  calcRenderTable();
+}
+
+function calcRenderTable(){
+  const tbody = document.getElementById('appliance-tbody');
+  const wrap  = document.getElementById('appliance-table-wrap');
+  if(!appliances.length){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  let daily=0;
+  tbody.innerHTML = appliances.map((a,i)=>{
+    const kwh = (a.watts*a.hours*a.qty)/1000;
+    daily+=kwh;
+    return `<tr>
+      <td>${a.name}</td>
+      <td style="text-align:center">${a.watts}</td>
+      <td style="text-align:center">
+        <span onclick="calcChangeQty(${i},-1)" style="cursor:pointer;padding:0 .3rem;color:#33CC00;">−</span>
+        ${a.qty}
+        <span onclick="calcChangeQty(${i},1)"  style="cursor:pointer;padding:0 .3rem;color:#33CC00;">+</span>
+      </td>
+      <td style="text-align:center">${a.hours}</td>
+      <td style="text-align:right">${kwh.toFixed(2)}</td>
+      <td style="text-align:right"><span onclick="calcRemove(${i})" style="cursor:pointer;color:rgba(255,100,100,.7);font-size:.9rem;">✕</span></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('daily-total-val').textContent = daily.toFixed(2)+' kWh';
+}
+
+function calcGenerate(){
+  document.getElementById('calc-error').style.display='none';
+  if(!appliances.length){ document.getElementById('calc-error').style.display='block'; return; }
+
+  const dailyKwh  = appliances.reduce((s,a)=>(s + a.watts*a.hours*a.qty/1000),0);
+  const peakWatts = appliances.reduce((s,a)=>(s + a.watts*a.qty),0);
+  const peakLoad  = peakWatts * 1.25; // 25% safety
+
+  // ── Panels (620W, 5 PSH Ghana, 1.2 design factor) ──
+  const panelCount = Math.max(2, Math.ceil(dailyKwh * 1.2 / (0.620 * 5)));
+
+  // ── Battery bank ──
+  const needWh = dailyKwh * 1000;
+  let battKey, battCount, battLabel;
+  if(battType==='gel'){
+    // 12V 200AH, 50% DoD → 1200Wh usable each
+    battCount = Math.max(2, Math.ceil(needWh / 1200));
+    if(battCount % 2 !== 0) battCount++; // even for series pairing
+    battKey   = 'gel200';
+    battLabel = `${battCount}× 12V 200AH GEL`;
+  } else {
+    // prefer 51.2V 300AH (12288Wh usable) for large, 12.8V 280AH (2867Wh) for small
+    if(needWh > 6000){
+      battCount = Math.max(1, Math.ceil(needWh / 12288));
+      battKey   = 'lifepo51v';
+      battLabel = `${battCount}× 51.2V 300AH LiFePO₄`;
+    } else {
+      battCount = Math.max(1, Math.ceil(needWh / 2867));
+      battKey   = 'lifepo280';
+      battLabel = `${battCount}× 12.8V 280AH LiFePO₄`;
+    }
+  }
+
+  // ── Inverter ──
+  let invKey;
+  if     (peakLoad <= 1200)  invKey = 'inv_1k2';
+  else if(peakLoad <= 3600)  invKey = 'inv_3k6';
+  else if(peakLoad <= 5500)  invKey = 'inv_5k5';
+  else if(peakLoad <= 6000)  invKey = 'inv_6k_4g';
+  else                       invKey = 'inv_8k5';
+
+  // ── Accessories ──
+  const mountCost   = panelCount * 500;
+  const cablesCost  = 3810;
+  const breakerCost = 2500;
+  const miscCost    = 3000;
+  const installCost = Math.max(2000, panelCount * 500);
+  const accessTotal = mountCost + cablesCost + breakerCost + miscCost + installCost;
+
+  // ── Equipment subtotal ──
+  const panelTotal = panelCount * PRODUCTS.panel.unit;
+  const battTotal  = battCount  * PRODUCTS[battKey].unit;
+  const invTotal   = PRODUCTS[invKey].unit;
+  const equipTotal = panelTotal + battTotal + invTotal;
+  const grandTotal = equipTotal + accessTotal;
+
+  // ── Render invoice ──
+  const now = new Date();
+  document.getElementById('inv-date').textContent =
+    now.toLocaleDateString('en-GH',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('inv-ref').textContent =
+    'Ref: GAL-' + Math.floor(10000+Math.random()*90000);
+
+  // chips
+  const chips = [
+    `${panelCount}× 620W Panels`,
+    `${(panelCount*0.62).toFixed(1)}kWp System`,
+    `${battLabel}`,
+    PRODUCTS[invKey].spec,
+  ];
+  document.getElementById('inv-chips').innerHTML =
+    chips.map(c=>`<span class="inv-chip">${c}</span>`).join('');
+
+  // line items
+  const rows = [
+    [1,'PV Solar Panel',`${PRODUCTS.panel.spec}`,panelCount,PRODUCTS.panel.unit,panelTotal],
+    [2,PRODUCTS[battKey].name,PRODUCTS[battKey].spec,battCount,PRODUCTS[battKey].unit,battTotal],
+    [3,PRODUCTS[invKey].name, PRODUCTS[invKey].spec,1,PRODUCTS[invKey].unit,invTotal],
+  ];
+  document.getElementById('inv-tbody').innerHTML = rows.map(r=>
+    `<tr><td style="color:#6b7280">${r[0]}</td>
+    <td><strong style="color:#111827">${r[1]}</strong></td>
+    <td style="color:#4b5563;font-size:.75rem">${r[2]}</td>
+    <td style="text-align:center">${r[3]}</td>
+    <td style="text-align:right">${fmt(r[4])}</td>
+    <td style="text-align:right;font-weight:700;color:#15803d">${fmt(r[5])}</td></tr>`
+  ).join('');
+
+  document.getElementById('inv-subtotal').textContent = 'GH₵ '+fmt(equipTotal);
+  document.getElementById('inv-install').textContent  = 'GH₵ '+fmt(accessTotal);
+  document.getElementById('inv-total').textContent    = 'GH₵ '+fmt(grandTotal);
+
+  // energy detail
+  document.getElementById('inv-energy-detail').innerHTML =
+    `Daily load: <strong style="color:#111827">${dailyKwh.toFixed(2)} kWh</strong> &nbsp;|&nbsp; ` +
+    `Peak demand: <strong style="color:#111827">${(peakWatts/1000).toFixed(1)} kW</strong><br>` +
+    `Solar array: <strong style="color:#111827">${(panelCount*0.62).toFixed(2)} kWp</strong> &nbsp;|&nbsp; ` +
+    `Battery bank: <strong style="color:#111827">${battLabel}</strong><br>` +
+    `Est. daily generation (5 PSH): <strong style="color:#15803d">${(panelCount*0.62*5*0.82).toFixed(1)} kWh</strong>`;
+
+  // show advisor card if sp data available
+  if(window._calcSp){
+    document.getElementById('inv-advisor').style.display = 'block';
+  }
+
+  // show invoice
+  document.getElementById('invoice-placeholder').style.display='none';
+  document.getElementById('invoice-content').style.display='block';
+  document.getElementById('invoice-panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function fmt(n){ return Math.round(n).toLocaleString('en-GH'); }
+
+// ── SHARE: save to server → short URL ──
+function calcShare(){
+  const btn = document.getElementById('share-btn');
+  btn.textContent = '⏳ Generating…';
+  btn.disabled = true;
+  const _sp = window._calcSp || null;
+  fetch('/api/solar-quote', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({a:appliances, b:battType, sp:_sp})
+  })
+  .then(r=>r.json())
+  .then(data=>{
+    btn.textContent = '🔗 Share Quote';
+    btn.disabled = false;
+    const url = data.url;
+    navigator.clipboard.writeText(url).then(()=>{
+      const toast = document.getElementById('share-toast');
+      toast.style.display='block';
+      setTimeout(()=>{ toast.style.display='none'; }, 6000);
+    }).catch(()=>{ prompt('Copy this link:', url); });
+  })
+  .catch(()=>{
+    btn.textContent = '🔗 Share Quote';
+    btn.disabled = false;
+    alert('Could not generate link. Please try again.');
+  });
+}
+
+// ── LOAD: restore state from server code (short link) or URL hash ──
+(function calcLoadFromHash(){
+  // Check for server-injected quote code (from /q/<code> route)
+  {% if solar_quote_code %}
+  fetch('/api/solar-quote/{{ solar_quote_code }}')
+    .then(r=>r.json())
+    .then(data=>{ if(data.a) _applyQuoteData(data); })
+    .catch(()=>{});
+  return;
+  {% endif %}
+  try {
+    const hash = location.hash;
+    if(!hash.startsWith('#solar=')) return;
+    const data = JSON.parse(atob(hash.slice(7)));
+    if(data.a) _applyQuoteData(data);
+  } catch(e){}
+})();
+
+function _applyQuoteData(data){
+  if(!data.a || !data.a.length) return;
+  appliances = data.a;
+  battType   = data.b || 'gel';
+  document.querySelectorAll('input[name="batt-type"]').forEach(r=>{ r.checked = (r.value === battType); });
+  document.getElementById('lbl-gel').style.borderColor    = battType==='gel'    ? '#33CC00' : 'rgba(255,255,255,.12)';
+  document.getElementById('lbl-lifepo').style.borderColor = battType==='lifepo' ? '#33CC00' : 'rgba(255,255,255,.12)';
+  calcRenderTable();
+  if(data.sp && data.sp.name){
+    const sp = data.sp;
+    const initials = sp.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('inv-advisor-avatar').textContent = initials;
+    document.getElementById('inv-advisor-name').textContent   = sp.name;
+    document.getElementById('inv-advisor-code').textContent   = 'Code: ' + (sp.code||'') + (sp.phone ? '  ·  📞 ' + sp.phone : '');
+    if(sp.phone){
+      const waMsg = encodeURIComponent('Hi ' + sp.name.split(' ')[0] + '! I saw the solar quote you sent me. I\'d like to learn more.');
+      document.getElementById('inv-advisor-wa').href = 'https://wa.me/' + sp.phone.replace(/\D/g,'') + '?text=' + waMsg;
+    }
+    window._calcSp = sp;
+  }
+  document.getElementById('solar-calculator').scrollIntoView({behavior:'smooth'});
+  setTimeout(calcGenerate, 600);
+}
+
+function calcPrint(){
+  const inv = document.getElementById('invoice-content').innerHTML;
+  const win = window.open('','_blank','width=800,height=700');
+  win.document.write(`<!DOCTYPE html><html><head><title>Galaxy Solar Quote</title>
+  <style>body{font-family:Arial,sans-serif;padding:2rem;background:#fff;color:#111;}
+  table{width:100%;border-collapse:collapse}th,td{padding:.4rem .5rem;text-align:left;border-bottom:1px solid #eee}
+  .inv-chip{display:inline-block;margin:.15rem;padding:.2rem .5rem;background:#f0fff0;border:1px solid #c3f7c3;border-radius:12px;font-size:.75rem;color:#1a7a00;font-weight:600}
+  img{height:36px}</style></head>
+  <body>${inv}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+// Build preset buttons — runs after all functions are defined
+(function(){
+  const wrap = document.getElementById('preset-btns');
+  if (!wrap) return;
+  PRESETS.forEach(p=>{
+    const b = document.createElement('button');
+    b.textContent = p.name;
+    b.onclick = ()=> calcAddAppliance(p.name, p.w, p.h, 1);
+    wrap.appendChild(b);
+  });
+})();
+</script>
+
+<!-- ── ORDER VEHICLE CTA ── -->
+<section class="hero-screen" style="background:linear-gradient(135deg,#0a0f05 0%,#0c2200 50%,#0f1a08 100%);position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(51,204,0,.18),transparent 60%);"></div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);"></div>
+  <div class="hero-content reveal" style="text-align:center;align-items:center;">
+    <p class="hero-eyebrow" style="color:rgba(255,255,255,.5);">Ready to Drive?</p>
+    <h2 class="hero-title" style="font-size:clamp(2.5rem,5vw,4.5rem);">Order Your Vehicle<br><span style="color:var(--blue-light);">Today.</span></h2>
+    <p class="hero-sub" style="max-width:520px;">Browse our full inventory, pick your dream vehicle, and place an order or book a test drive — all online, from anywhere in Ghana.</p>
+    <div class="hero-actions" style="justify-content:center;">
+      <a href="{{ url_for('vehicles') }}" class="btn-hero-primary" style="background:var(--blue);">Browse &amp; Order a Vehicle</a>
+      <a href="{{ url_for('vehicles') }}" class="btn-hero-secondary">Book a Test Drive</a>
+    </div>
+    <p style="margin-top:1.5rem;font-size:.8rem;color:rgba(255,255,255,.35);letter-spacing:.04em;">Select any vehicle from the catalogue to place your order or book a test drive</p>
+  </div>
+</section>
+
+<!-- ── SPECIAL ORDER CTA ── -->
+<section id="special-order" style="background:linear-gradient(135deg,#0d0d14 0%,#1a2744 100%);padding:5rem 2rem;position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(26,86,219,.18),transparent 60%);"></div>
+  <div style="max-width:800px;margin:0 auto;text-align:center;position:relative;" class="reveal">
+    <p style="font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:#4f8ef7;font-weight:700;margin-bottom:.75rem;">Can't Find Your Model?</p>
+    <h2 style="font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:white;line-height:1.15;margin-bottom:1rem;">
+      Special-Order Any Chinese Vehicle
+    </h2>
+    <p style="font-size:1.05rem;color:rgba(255,255,255,.65);max-width:600px;margin:0 auto 2rem;line-height:1.7;">
+      Looking for a specific make, model, trim or colour that isn't in our current inventory? We import directly from China and can source almost any Chinese vehicle to your exact specification — just tell us what you're after and we'll get it for you.
+    </p>
+
+    <div style="display:inline-flex;align-items:center;gap:1rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:1.1rem 1.5rem;margin-bottom:2rem;text-align:left;">
+      <img src="{{ url_for('static', filename='img/anthony-eduafo.jpg') }}" alt="Anthony Eduafo — Head of Sales" style="width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0;box-shadow:0 6px 16px rgba(0,0,0,.3);">
+      <div>
+        <div style="font-weight:700;color:white;font-size:1rem;">Anthony Eduafo</div>
+        <div style="font-size:.78rem;color:#4f8ef7;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem;">Head of Sales</div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+          <a href="tel:0536971740" style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .8rem;background:rgba(255,255,255,.1);color:white;border-radius:6px;font-weight:600;font-size:.8rem;text-decoration:none;">📞 0536 971 740</a>
+          <a href="https://wa.me/233536971740?text=Hi%2C%20I%27d%20like%20to%20place%20a%20special%20order%20for%20a%20Chinese%20vehicle." target="_blank" class="js-wa-track" data-wa-context="Special Order Section — Anthony Card" style="display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .8rem;background:#25d366;color:white;border-radius:6px;font-weight:600;font-size:.8rem;text-decoration:none;">💬 WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="https://wa.me/233536971740?text=Hi%2C%20I%27d%20like%20to%20place%20a%20special%20order%20for%20a%20Chinese%20vehicle." target="_blank" class="js-wa-track" data-wa-context="Special Order Section — Main CTA" style="display:inline-flex;align-items:center;gap:.5rem;padding:1rem 2rem;background:#25d366;color:white;border-radius:8px;font-weight:700;font-size:.95rem;text-decoration:none;">
+        💬 Request a Special Order
+      </a>
+      <a href="{{ url_for('contact') }}" class="btn-hero-secondary">Contact Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── ORDER SOLAR CTA ── -->
+<section class="hero-screen hero-solar" style="position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,rgba(229,90,0,.22),transparent 60%);"></div>
+  <div class="hero-content reveal" style="text-align:center;align-items:center;">
+    <p class="hero-eyebrow" style="color:rgba(255,255,255,.5);">Go Green. Save More.</p>
+    <h2 class="hero-title" style="font-size:clamp(2.5rem,5vw,4.5rem);">Order Your Solar<br><span style="color:var(--solar-light);">System.</span></h2>
+    <p class="hero-sub" style="max-width:520px;">Cut your electricity bills by up to 90%. Explore our residential and commercial solar packages and request a quote in minutes.</p>
+    <div class="hero-actions" style="justify-content:center;">
+      <a href="{{ url_for('solar') }}" class="btn-hero-primary" style="background:var(--solar);">Browse Solar Systems</a>
+      <a href="{{ url_for('contact') }}" class="btn-hero-secondary">Get a Free Quote</a>
+    </div>
+    <div style="display:flex;gap:2rem;justify-content:center;margin-top:2rem;flex-wrap:wrap;">
+      {% for icon, label in [('✅','Zero Carbon'),('⚡','90% Bill Reduction'),('🛡️','25-yr Warranty'),('🏦','Loan Available')] %}
+      <div style="text-align:center;">
+        <div style="font-size:1.4rem;">{{ icon }}</div>
+        <div style="font-size:.72rem;color:rgba(255,255,255,.5);margin-top:.3rem;letter-spacing:.04em;text-transform:uppercase;">{{ label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── FINANCE CTA ── -->
+<section style="background:linear-gradient(135deg,#0a0f05 0%,#0d2800 60%,#0c2200 100%);padding:6rem 2rem;position:relative;overflow:hidden;">
+  <!-- decorative glow -->
+  <div style="position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(51,204,0,.15),transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(229,90,0,.1),transparent 70%);pointer-events:none;"></div>
+
+  <div style="max-width:1100px;margin:0 auto;">
+
+    <!-- Bank badges -->
+    <div class="reveal" style="text-align:center;margin-bottom:3rem;">
+      <p style="font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:1rem;">Official Financing Partners</p>
+      <div style="display:inline-flex;gap:.75rem;flex-wrap:wrap;justify-content:center;">
+        <div style="display:inline-flex;align-items:center;gap:.75rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:.65rem 1.5rem;border-radius:50px;">
+          <div style="width:36px;height:36px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.6rem;color:#28A800;flex-shrink:0;">RB</div>
+          <div style="text-align:left;">
+            <div style="font-size:.95rem;font-weight:700;color:white;">Republic Bank Ghana</div>
+            <div style="font-size:.72rem;color:rgba(255,255,255,.45);">12% – 14% p.a.</div>
+          </div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:.75rem;background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.25);padding:.65rem 1.5rem;border-radius:50px;">
+          <div style="width:36px;height:36px;background:#dc2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.6rem;color:white;flex-shrink:0;">AB</div>
+          <div style="text-align:left;">
+            <div style="font-size:.95rem;font-weight:700;color:white;">Access Bank Ghana</div>
+            <div style="font-size:.72rem;color:rgba(255,255,255,.45);">10% – 16% p.a.</div>
+          </div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:.75rem;background:rgba(109,40,217,.1);border:1px solid rgba(109,40,217,.25);padding:.65rem 1.5rem;border-radius:50px;">
+          <div style="width:36px;height:36px;background:#6d28d9;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.6rem;color:white;flex-shrink:0;">OB</div>
+          <div style="text-align:left;">
+            <div style="font-size:.95rem;font-weight:700;color:white;">OmniBSIC Bank Ghana</div>
+            <div style="font-size:.72rem;color:rgba(255,255,255,.45);">14% – 15% p.a.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Headline -->
+    <div class="reveal" style="text-align:center;margin-bottom:3.5rem;">
+      <h2 style="font-family:var(--font-head);font-size:clamp(2rem,4.5vw,3.8rem);font-weight:800;color:white;line-height:1.15;letter-spacing:-.03em;margin-bottom:1.25rem;">
+        Get a Loan to Purchase Your<br>
+        <span style="color:#55E600;">Vehicle</span> &amp; <span style="color:var(--solar-light);">Solar System</span>
+      </h2>
+      <p style="font-size:1.1rem;color:rgba(255,255,255,.65);max-width:620px;margin:0 auto;line-height:1.7;">
+        Don't let budget hold you back. Choose between <strong style="color:white;">Republic Bank</strong> or <strong style="color:white;">Access Bank</strong> — apply for affordable financing and drive home your dream vehicle or power your home with solar today.
+      </p>
+    </div>
+
+    <!-- Feature grid -->
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:3.5rem;">
+      {% for icon, title, desc in [
+        ('🏦', 'Two Banks, Your Choice', 'Apply through Republic Bank (12–14%) or Access Bank (10–16%) — you decide'),
+        ('⚡', 'Quick Approval', 'Get a decision within 24–48 hours of application'),
+        ('📅', 'Flexible Terms', 'Repayment plans from 12 up to 84 months'),
+        ('🚗', 'Vehicles & Solar', 'One loan application covers both vehicles and solar systems'),
+      ] %}
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:1.5rem;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:.75rem;">{{ icon }}</div>
+        <div style="font-family:var(--font-head);font-size:.95rem;font-weight:700;color:white;margin-bottom:.4rem;">{{ title }}</div>
+        <div style="font-size:.8rem;color:rgba(255,255,255,.5);line-height:1.5;">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- CTA buttons -->
+    <div class="reveal" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;">
+      <a href="{{ url_for('loan') }}?product_type=vehicle" class="btn-finance" style="display:inline-flex;align-items:center;gap:.5rem;padding:1rem 2.5rem;font-size:1rem;">
+        🚗 Loan for a Vehicle
+      </a>
+      <a href="{{ url_for('loan') }}?product_type=solar" style="display:inline-flex;align-items:center;gap:.5rem;padding:1rem 2.5rem;font-size:1rem;font-weight:700;border:2px solid rgba(255,255,255,.3);border-radius:6px;color:white;text-decoration:none;transition:all .2s;background:rgba(255,255,255,.06);">
+        ☀️ Loan for Solar System
+      </a>
+    </div>
+
+    <p class="reveal" style="text-align:center;font-size:.78rem;color:rgba(255,255,255,.3);">
+      Subject to bank credit assessment and approval. Terms and conditions apply. Republic Bank: 12–14% p.a. · Access Bank: 10–16% p.a.
+    </p>
   </div>
 </section>
 
@@ -282,7 +977,7 @@
 <section style="padding: 5rem 2rem; background: var(--white);">
   <div style="max-width:1200px; margin:0 auto; text-align:center;">
     <h2 class="section-title reveal" style="margin-bottom:.5rem;">Why Choose Us?</h2>
-    <p class="section-subtitle reveal" style="margin-bottom:3rem;">The AutoPower difference</p>
+    <p class="section-subtitle reveal" style="margin-bottom:3rem;">The {{ business.name }} difference</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:2rem;">
       {% set perks = [
         ('🏆', 'Premium Quality', 'Every vehicle and solar system is hand-selected and quality-checked.'),
@@ -302,5 +997,90 @@
     </div>
   </div>
 </section>
+
+<!-- ── MEET OUR TEAM ── -->
+<section style="padding:5rem 2rem;background:var(--light);">
+  <div style="max-width:1200px;margin:0 auto;text-align:center;">
+    <p style="font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem;">Our People</p>
+    <h2 class="section-title reveal">Meet Our Team</h2>
+  </div>
+  <div style="max-width:380px;margin:2rem auto 0;text-align:center;" class="reveal">
+    <img src="{{ url_for('static', filename='img/anthony-eduafo.jpg') }}" alt="Anthony Eduafo — Head of Sales"
+         style="width:220px;height:220px;object-fit:cover;object-position:top;border-radius:50%;margin:0 auto 1.25rem;display:block;box-shadow:0 10px 30px rgba(0,0,0,.12);">
+    <h3 style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;margin-bottom:.2rem;">Anthony Eduafo</h3>
+    <p style="color:var(--blue);font-weight:700;font-size:.85rem;letter-spacing:.03em;text-transform:uppercase;margin-bottom:1rem;">Head of Sales</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      <a href="tel:0536971740" style="display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.1rem;background:white;color:var(--dark);border-radius:6px;font-weight:600;font-size:.85rem;text-decoration:none;">📞 0536 971 740</a>
+      <a href="https://wa.me/233536971740" target="_blank" class="js-wa-track" data-wa-context="Meet The Team — Anthony" style="display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.1rem;background:#25d366;color:white;border-radius:6px;font-weight:600;font-size:.85rem;text-decoration:none;">💬 WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── SEO CONTENT: what we do, in plain crawlable text ── -->
+<section style="padding:4.5rem 2rem;background:#f8fafc;">
+  <div style="max-width:1000px;margin:0 auto;color:#374151;font-size:.95rem;line-height:1.85;">
+
+    <h2 style="font-size:1.5rem;color:#111827;margin-bottom:1rem;">China Cars in Ghana — Quality Chinese Vehicles at Honest Prices</h2>
+    <p style="margin-bottom:1.5rem;">
+      <strong>China Cars in Ghana</strong> is a trusted dealer of brand-new Chinese cars in Accra. We stock the
+      SUVs, sedans, pickups and vans Ghanaians are switching to — modern, fuel-efficient vehicles from leading
+      Chinese manufacturers at prices far below equivalent European and Japanese models. Every car is
+      quality-checked, comes with a warranty, and can be financed through our partner banks so you can drive
+      away without paying the full amount upfront. <a href="{{ url_for('vehicles') }}" style="color:#1a7a00;font-weight:600;">Browse our vehicles for sale in Ghana →</a>
+    </p>
+
+    <h2 style="font-size:1.5rem;color:#111827;margin-bottom:1rem;">Solar Systems in Ghana — Beat the Light Bills</h2>
+    <p style="margin-bottom:1.5rem;">
+      We design, supply and install complete <strong>solar energy systems in Ghana</strong> for homes, shops and
+      businesses — solar panels, hybrid inverters with built-in MPPT, and GEL or lithium (LiFePO₄) battery
+      storage. Whether you want backup power for lights and fridge or a full off-grid system, our free
+      <a href="#calc-grid" style="color:#1a7a00;font-weight:600;">solar sizing calculator</a> builds you an instant
+      quote from your actual appliances. Installation available in Accra and nationwide.
+      <a href="{{ url_for('solar') }}" style="color:#1a7a00;font-weight:600;">See solar system prices in Ghana →</a>
+    </p>
+
+    <h2 style="font-size:1.5rem;color:#111827;margin-bottom:1rem;">Car &amp; Solar Financing Through Ghanaian Banks</h2>
+    <p style="margin-bottom:2.5rem;">
+      Buying a car or solar system in Ghana doesn't have to mean paying cash. Through our official partnerships
+      with <strong>Republic Bank Ghana</strong>, <strong>Access Bank Ghana</strong> and <strong>OmniBSIC Bank Ghana</strong>,
+      you can apply for flexible vehicle and solar financing online in minutes and pay monthly.
+      <a href="{{ url_for('loan') }}" style="color:#1a7a00;font-weight:600;">Apply for financing →</a>
+    </p>
+
+    <h2 style="font-size:1.35rem;color:#111827;margin-bottom:1.25rem;">Frequently Asked Questions</h2>
+    {% set faqs = [
+      ('Are Chinese cars good for Ghana roads?',
+       'Yes. Modern Chinese vehicles from established manufacturers are built for markets like Ghana — strong suspension for rough roads, efficient engines for high fuel prices, and air conditioning suited to the climate. They now account for a large share of new vehicle imports into Ghana, and spare parts availability improves every year.'),
+      ('How much does a solar system cost in Ghana?',
+       'It depends on your appliances. A small home backup system (lights, TV, fridge, fan) is far cheaper than a full off-grid setup with air conditioning. Use our free solar sizing calculator on this page — add your appliances and it instantly generates a complete quote with panels, inverter, batteries and installation in Ghana cedis.'),
+      ('Can I buy a car in Ghana on credit or with bank financing?',
+       'Yes. We partner with Republic Bank Ghana, Access Bank Ghana and OmniBSIC Bank Ghana to finance both vehicles and solar systems. You apply online through our website, choose your deposit and repayment term, and the bank processes your application — most applicants hear back within days.'),
+      ('Where is China Cars in Ghana located?',
+       'We are based in Accra, Ghana, and deliver vehicles and install solar systems nationwide. Contact us by phone or WhatsApp on ' ~ business.phone ~ ' to book a test drive or a free solar consultation.'),
+    ] %}
+    {% for q, a in faqs %}
+    <details style="background:white;border:1px solid #e5e7eb;border-radius:10px;padding:1rem 1.25rem;margin-bottom:.75rem;">
+      <summary style="font-weight:700;color:#111827;cursor:pointer;">{{ q }}</summary>
+      <p style="margin-top:.75rem;">{{ a }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for q, a in faqs %}
+    {
+      "@type": "Question",
+      "name": {{ q | tojson }},
+      "acceptedAnswer": {"@type": "Answer", "text": {{ a | tojson }}}
+    }{{ "," if not loop.last }}
+    {% endfor %}
+  ]
+}
+</script>
 
 {% endblock %}

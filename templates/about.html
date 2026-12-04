@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}About Us — {{ business.name }}{% endblock %}
+{% block title %}About Us — Chinese Car & Solar Dealer in Accra | {{ business.name }}{% endblock %}
+{% block meta_description %}China Cars in Ghana is a trusted dealer of quality Chinese vehicles and solar energy systems based in Accra. Learn about our story, our financing partners and our commitment to Ghana.{% endblock %}
 {% block nav_class %}dark-mode{% endblock %}
 
 {% block content %}
@@ -82,6 +83,24 @@
   </div>
 </div>
 
+<!-- Meet Our Team -->
+<section style="padding:5rem 2rem;background:white;">
+  <div style="text-align:center;margin-bottom:3rem;">
+    <p style="font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem;">Our People</p>
+    <h2 class="section-title reveal">Meet Our Team</h2>
+  </div>
+  <div style="max-width:380px;margin:0 auto;text-align:center;" class="reveal">
+    <img src="{{ url_for('static', filename='img/anthony-eduafo.jpg') }}" alt="Anthony Eduafo — Head of Sales"
+         style="width:220px;height:220px;object-fit:cover;object-position:top;border-radius:50%;margin:0 auto 1.25rem;display:block;box-shadow:0 10px 30px rgba(0,0,0,.12);">
+    <h3 style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;margin-bottom:.2rem;">Anthony Eduafo</h3>
+    <p style="color:var(--blue);font-weight:700;font-size:.85rem;letter-spacing:.03em;text-transform:uppercase;margin-bottom:1rem;">Head of Sales</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      <a href="tel:0536971740" style="display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.1rem;background:var(--light);color:var(--dark);border-radius:6px;font-weight:600;font-size:.85rem;text-decoration:none;">📞 0536 971 740</a>
+      <a href="https://wa.me/233536971740" target="_blank" class="js-wa-track" data-wa-context="About Page — Anthony" style="display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.1rem;background:#25d366;color:white;border-radius:6px;font-weight:600;font-size:.85rem;text-decoration:none;">💬 WhatsApp</a>
+    </div>
+  </div>
+</section>
+
 <!-- Republic Bank Partnership -->
 <section style="padding:5rem 2rem;background:white;">
   <div style="max-width:900px;margin:0 auto;text-align:center;" class="reveal">
@@ -99,7 +118,7 @@
     </p>
     <a href="{{ url_for('loan') }}"
        style="display:inline-block;padding:1rem 2.5rem;background:var(--blue);color:white;border-radius:6px;font-weight:700;font-size:.95rem;transition:transform .2s,box-shadow .2s;"
-       onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(26,86,219,.3)'"
+       onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(51,204,0,.3)'"
        onmouseout="this.style.transform='';this.style.boxShadow=''">
       Apply for Financing →
     </a>

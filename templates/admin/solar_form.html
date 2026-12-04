@@ -40,10 +40,23 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Price (USD) *</label>
-              <input type="number" name="price" class="form-control" required step="0.01" min="0" placeholder="0.00"
-                     value="{{ solar.price if solar else '' }}">
+              <label class="form-label">Price (GHS) *</label>
+              <input type="number" name="price_ghs" class="form-control" required step="0.01" min="0" placeholder="e.g. 85000"
+                     id="priceGhs"
+                     value="{{ (solar.price * USD_TO_GHS)|round(2) if solar else '' }}"
+                     oninput="updateUsdHint()">
+              <small id="usd-hint" style="color:#6b7280;font-size:.78rem;margin-top:.3rem;display:block;"></small>
             </div>
+            <script>
+            var _ghsRate = {{ USD_TO_GHS }};
+            fetch('/api/ghs-rate').then(r=>r.json()).then(d=>{_ghsRate=d.rate;updateUsdHint();}).catch(()=>{});
+            function updateUsdHint(){
+              var ghs = parseFloat(document.getElementById('priceGhs').value)||0;
+              var usd = ghs/_ghsRate;
+              document.getElementById('usd-hint').textContent = ghs ? '≈ $'+usd.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USD' : '';
+            }
+            updateUsdHint();
+            </script>
             <div class="form-group">
               <label class="form-label">Power Output</label>
               <input type="text" name="power_output" class="form-control" placeholder="e.g. 10 kW"
@@ -66,8 +79,8 @@
             </div>
             <div class="form-group">
               <label class="form-label">Warranty</label>
-              <input type="text" name="warranty" class="form-control" placeholder="e.g. 25 years"
-                     value="{{ solar.warranty if solar else '' }}">
+              <input type="text" name="warranty" class="form-control" placeholder="e.g. 10 Years"
+                     value="{{ solar.warranty if solar else '10 Years' }}">
             </div>
             <div class="form-group full">
               <label class="form-label">Full Description</label>
@@ -93,7 +106,7 @@
           <div class="media-grid" style="margin-bottom:1.25rem;">
             {% for img in existing_imgs %}
             <div class="media-thumb">
-              <img src="{{ url_for('static', filename=img) }}" alt="photo">
+              <img src="{{ media_url(img) }}" alt="photo">
               <button type="button" class="del-btn delete-media-btn"
                       data-path="{{ img }}" data-kind="image"
                       data-id="{{ solar.id }}" data-type="solar">✕</button>
@@ -109,6 +122,33 @@
             <input type="file" name="images" id="imageInput" accept="image/*" multiple>
           </label>
           <div class="upload-preview" id="imagePreview"></div>
+
+          <!-- QR Code Mobile Upload -->
+          <div style="margin-top:1.25rem;padding:1.25rem;background:#fff8f0;border-radius:12px;border:2px dashed #fed7aa;">
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+              <span style="font-size:1.75rem;">📱</span>
+              <div>
+                <div style="font-weight:700;font-size:.9rem;color:#0f172a;">Upload from your phone</div>
+                <div style="font-size:.75rem;color:#92400e;margin-top:.1rem;">Scan the QR code — photos appear here instantly</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;">
+              <div style="background:white;padding:8px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);flex-shrink:0;">
+                <div id="qrSolar" style="width:128px;height:128px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.75rem;">Loading…</div>
+              </div>
+              <div style="flex:1;min-width:140px;">
+                <ol style="font-size:.78rem;color:#78350f;line-height:2;padding-left:1.1rem;">
+                  <li>Open your phone camera</li>
+                  <li>Point it at the QR code</li>
+                  <li>Select or take photos</li>
+                  <li>Photos are added automatically</li>
+                </ol>
+                <div id="mobileSolarStatus" style="display:none;margin-top:.65rem;padding:.5rem .75rem;background:#f0fdf4;border-radius:6px;font-size:.78rem;font-weight:600;color:#166534;"></div>
+              </div>
+            </div>
+            <div id="mobileSolarPreview" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem;"></div>
+          </div>
+          <input type="hidden" name="mobile_token" id="mobileSolarToken">
         </div>
       </div>
 
@@ -122,7 +162,7 @@
           <div class="media-grid" style="margin-bottom:1.25rem;">
             {% for vid in existing_vids %}
             <div class="media-thumb">
-              <video src="{{ url_for('static', filename=vid) }}" style="width:100px;height:70px;object-fit:cover;border-radius:6px;"></video>
+              <video src="{{ media_url(vid) }}" style="width:100px;height:70px;object-fit:cover;border-radius:6px;"></video>
               <button type="button" class="del-btn delete-media-btn"
                       data-path="{{ vid }}" data-kind="video"
                       data-id="{{ solar.id }}" data-type="solar">✕</button>
@@ -176,5 +216,76 @@
 
   </div>
 </form>
+
+{% if solar %}
+<div style="margin-top:2rem;padding:1.25rem;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;">
+  <div style="font-weight:700;font-size:.9rem;color:#9a3412;margin-bottom:.35rem;">📣 Notify Loan Applicants</div>
+  <p style="font-size:.82rem;color:#7c2d12;margin-bottom:.75rem;">
+    Send an email to everyone who applied for a loan on this solar system,
+    asking them to reapply with the current price of <strong>{{ solar.price | ghs }}</strong>.
+  </p>
+  <form method="post" action="{{ url_for('admin_notify_solar_applicants', sid=solar.id) }}"
+        onsubmit="return confirm('Send a price alert email to all loan applicants for this solar system?');">
+    <button type="submit" style="padding:.55rem 1.25rem;background:#ea580c;color:white;border:none;border-radius:7px;font-size:.85rem;font-weight:700;cursor:pointer;">
+      📧 Send Price Alert to Applicants
+    </button>
+  </form>
+</div>
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function() {
+  const knownFiles = new Set();
+  let pollTimer = null;
+
+  fetch('/admin/mobile-token', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({subfolder: 'solar'})
+  })
+  .then(r => r.json())
+  .then(data => {
+    const token    = data.token;
+    const mobileUrl = window.location.origin + '/mobile-upload/' + token;
+    document.getElementById('mobileSolarToken').value = token;
+
+    new QRCode(document.getElementById('qrSolar'), {
+      text: mobileUrl,
+      width: 128, height: 128,
+      colorDark: '#0f172a', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    pollTimer = setInterval(() => {
+      fetch('/admin/mobile-poll/' + token)
+        .then(r => r.json())
+        .then(d => {
+          const newFiles = d.files.filter(f => !knownFiles.has(f));
+          if (!newFiles.length) return;
+          newFiles.forEach(f => {
+            knownFiles.add(f);
+            const url = d.urls[d.files.indexOf(f)];
+            const img = document.createElement('img');
+            img.src = url;
+            img.style.cssText = 'width:64px;height:64px;object-fit:cover;border-radius:6px;border:2px solid #22c55e;';
+            document.getElementById('mobileSolarPreview').appendChild(img);
+          });
+          const st = document.getElementById('mobileSolarStatus');
+          st.textContent = '✓ ' + d.files.length + ' photo' + (d.files.length !== 1 ? 's' : '') + ' ready — will be saved with the form';
+          st.style.display = 'block';
+        })
+        .catch(() => {});
+    }, 3000);
+  })
+  .catch(() => {
+    document.getElementById('qrSolar').textContent = 'QR unavailable';
+  });
+
+  document.querySelector('form').addEventListener('submit', () => {
+    if (pollTimer) clearInterval(pollTimer);
+  });
+})();
+</script>
 
 {% endblock %}

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Vehicles — {{ business.name }}{% endblock %}
+{% block title %}Chinese Cars for Sale in Ghana — SUVs, Sedans & Pickups | {{ business.name }}{% endblock %}
+{% block meta_description %}Browse Chinese cars for sale in Ghana: SUVs, sedans, pickups and vans at dealer prices in Accra. Flexible car loans via Republic Bank & Access Bank. Book a test drive today.{% endblock %}
 
 {% block content %}
 
@@ -68,7 +69,7 @@
       <div class="product-card reveal">
         <div class="card-image-wrap">
           {% if vehicle.cover %}
-          <img src="{{ url_for('static', filename=vehicle.cover) }}" alt="{{ vehicle.name }}" loading="lazy">
+          <img src="{{ media_url(vehicle.cover) }}" alt="{{ vehicle.name }}" loading="lazy">
           {% else %}
           <div class="card-no-image">🚗<span>No Image Yet</span></div>
           {% endif %}

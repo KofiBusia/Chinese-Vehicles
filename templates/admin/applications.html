@@ -5,7 +5,7 @@
 {% block content %}
 
 <!-- Filter tabs -->
-<div style="display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+<div style="display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center;">
   {% for label, val in [('All', ''), ('Pending', 'pending'), ('Processing', 'processing'), ('Approved', 'approved'), ('Rejected', 'rejected')] %}
   <a href="{{ url_for('admin_applications') }}{% if val %}?status={{ val }}{% endif %}"
      style="padding:.45rem 1rem;border-radius:20px;font-size:.82rem;font-weight:600;text-decoration:none;
@@ -13,6 +13,12 @@
     {{ label }}
   </a>
   {% endfor %}
+  <form method="post" action="{{ url_for('admin_send_loan_schedule') }}" style="margin-left:auto;"
+        onsubmit="return confirm('Email the full loan application schedule to Anthony (Head of Sales)?');">
+    <button type="submit" class="btn btn-sm" style="background:#f59e0b;color:#0f172a;font-weight:700;">
+      📋 Send Schedule to Anthony
+    </button>
+  </form>
 </div>
 
 <div class="table-card">
@@ -70,6 +76,10 @@
                   <option value="approved"   {% if a.status == 'approved' %}selected{% endif %}>✅ Approved</option>
                   <option value="rejected"   {% if a.status == 'rejected' %}selected{% endif %}>❌ Rejected</option>
                 </select>
+              </form>
+              <form method="post" action="{{ url_for('admin_delete_application', aid=a.id) }}"
+                    onsubmit="return confirm('Delete this application from {{ a.first_name }} {{ a.last_name }}? This cannot be undone.');">
+                <button type="submit" style="width:100%;padding:.35rem .6rem;background:none;color:#ef4444;border:1.5px solid #fca5a5;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer;">🗑 Delete</button>
               </form>
             </div>
           </td>

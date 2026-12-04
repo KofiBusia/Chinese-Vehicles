@@ -3,12 +3,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="{{ business.name }} — {{ business.tagline }}">
-  <title>{% block title %}{{ business.name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Buy quality Chinese cars and solar energy systems in Accra, Ghana. Affordable prices, bank financing via Republic Bank & Access Bank, nationwide delivery. {{ business.name }}.{% endblock %}">
+  <title>{% block title %}{{ business.name }} — Chinese Cars & Solar Systems in Accra{% endblock %}</title>
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
+  <meta name="geo.region" content="GH-AA">
+  <meta name="geo.placename" content="Accra, Ghana">
+
+  <!-- Open Graph (WhatsApp, Facebook, LinkedIn previews) -->
+  {% block og_meta %}
+  {% if ref_sp_code %}
+  {# ── Personalised referral preview ── #}
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="{{ business.name }}">
+  <meta property="og:url"         content="{{ canonical_url }}">
+  <meta property="og:title"       content="🎉 {{ ref_sp_name or 'A sales agent' }} has an exclusive deal for you — {{ business.name }}">
+  <meta property="og:description" content="{{ ref_sp_name or 'One of our agents' }} is sharing a special discount with you! Browse premium vehicles &amp; solar systems in Ghana and mention code {{ ref_sp_code }} when you order or apply for financing to unlock your discount. Flexible Republic Bank loans available.">
+  <meta property="og:image"       content="{{ og_image_url() }}">
+  <meta property="og:image:width"  content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale"      content="en_GH">
+  {% else %}
+  {# ── Default preview ── #}
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="{{ business.name }}">
+  <meta property="og:url"         content="{{ canonical_url }}">
+  <meta property="og:title"       content="{{ business.name }} — {{ business.tagline }}">
+  <meta property="og:description" content="Premium vehicles &amp; solar systems in Ghana. Drive away today or power your home with solar. Financing available via Republic Bank.">
+  <meta property="og:image"       content="{{ og_image_url() }}">
+  <meta property="og:image:width"  content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale"      content="en_GH">
+  {% endif %}
+  {% endblock %}
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:site"        content="@chinacarsinghana">
+  {% if ref_sp_code %}
+  <meta name="twitter:title"       content="🎉 Exclusive deal from {{ ref_sp_name or 'our agent' }} — {{ business.name }}">
+  <meta name="twitter:description" content="{{ ref_sp_name or 'A sales agent' }} unlocked a discount for you! Use code {{ ref_sp_code }} on vehicles &amp; solar systems. Republic Bank financing available.">
+  {% else %}
+  <meta name="twitter:title"       content="{% block tw_title %}{{ business.name }} — {{ business.tagline }}{% endblock %}">
+  <meta name="twitter:description" content="{% block tw_desc %}Premium vehicles &amp; solar systems in Ghana. Financing available.{% endblock %}">
+  {% endif %}
+  <meta name="twitter:image"       content="{% block tw_image %}{{ og_image_url() }}{% endblock %}">
+
+  <!-- Theme colour (browser UI on Android Chrome) -->
+  <meta name="theme-color" content="#0c2200">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5">
+
+  <!-- Structured data: dealership + website (helps Google/Bing understand the business) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutoDealer",
+    "name": "{{ business.name }}",
+    "description": "Dealer of quality Chinese vehicles and solar energy systems in Accra, Ghana. Bank financing available.",
+    "url": "{{ SITE_URL }}",
+    "telephone": "{{ business.phone }}",
+    "email": "{{ business.email }}",
+    "image": "{{ og_image_url() }}",
+    "priceRange": "GH₵",
+    "currenciesAccepted": "GHS",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Accra",
+      "addressCountry": "GH"
+    },
+    "areaServed": {"@type": "Country", "name": "Ghana"},
+    "makesOffer": [
+      {"@type": "Offer", "itemOffered": {"@type": "Product", "name": "Chinese cars and SUVs"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Product", "name": "Solar energy systems"}}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "{{ business.name }}",
+    "url": "{{ SITE_URL }}"
+  }
+  </script>
+  {% block structured_data %}{% endblock %}
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -17,8 +98,7 @@
 <nav class="main-nav {% block nav_class %}{% endblock %}" id="mainNav">
   <div class="nav-container">
     <a href="{{ url_for('index') }}" class="nav-logo">
-      <span class="logo-icon">⚡</span>
-      <span>{{ business.name }}</span>
+      <span class="logo-icon">🚗</span> {{ business.name }}
     </a>
     <div class="nav-links">
       <a href="{{ url_for('vehicles') }}" class="nav-link {% if request.endpoint == 'vehicles' or request.endpoint == 'vehicle_detail' %}active{% endif %}">Vehicles</a>
@@ -27,6 +107,8 @@
       <a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About</a>
       <a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">Contact</a>
       <a href="{{ url_for('admin_dashboard') }}" class="nav-link nav-cta">Admin</a>
+      <a href="{{ url_for('sales_login') }}" class="nav-link nav-cta" style="background:rgba(51,204,0,.15);color:#55E600!important;border:1.5px solid rgba(51,204,0,.45);" onmouseover="this.style.background='rgba(51,204,0,.28)'" onmouseout="this.style.background='rgba(51,204,0,.15)'">Sales Login</a>
+      <a href="{{ url_for('sales_register') }}" class="nav-link nav-cta" style="background:transparent;color:#55E600!important;border:1.5px solid #33CC00;" onmouseover="this.style.background='rgba(51,204,0,.15)'" onmouseout="this.style.background='transparent'">+ Join Sales Team</a>
       <button id="currencyToggle" title="Switch currency display"
               style="padding:.3rem .8rem;border:1.5px solid rgba(255,255,255,.35);border-radius:20px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);font-size:.75rem;font-weight:700;cursor:pointer;letter-spacing:.04em;transition:all .2s;white-space:nowrap;">
         GH₵
@@ -48,6 +130,8 @@
   <a href="{{ url_for('about') }}"    class="nav-link">About</a>
   <a href="{{ url_for('contact') }}"  class="nav-link">Contact</a>
   <a href="{{ url_for('admin_dashboard') }}" class="nav-link" style="color:var(--blue-light)">Admin Panel →</a>
+  <a href="{{ url_for('sales_login') }}" class="nav-link" style="color:#55E600;">Sales Login →</a>
+  <a href="{{ url_for('sales_register') }}" class="nav-link" style="color:#33CC00;font-weight:700;">+ Join Sales Team</a>
 </div>
 
 <!-- Flash messages -->
@@ -64,6 +148,14 @@
 {% endif %}
 {% endwith %}
 
+<!-- Referral discount banner -->
+{% if ref_sp_code %}
+<div id="refBanner" style="margin-top:var(--nav-h);background:linear-gradient(90deg,#16a34a,#15803d);color:white;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-size:.85rem;">
+  <span>🎉 <strong>Exclusive Discount Unlocked!</strong> You were referred by <strong>{{ ref_sp_name or 'one of our sales agents' }}</strong> — mention code <strong style="background:rgba(255,255,255,.2);padding:.1rem .45rem;border-radius:4px;letter-spacing:.06em;">{{ ref_sp_code }}</strong> when you order or apply for a loan to claim your discount.</span>
+  <button onclick="document.getElementById('refBanner').style.display='none'" style="background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:1rem;padding:0 .25rem;">✕</button>
+</div>
+{% endif %}
+
 <!-- Main content -->
 {% block content %}{% endblock %}
 
@@ -72,12 +164,14 @@
   <div class="footer-inner">
     <div class="footer-grid">
       <div class="footer-brand">
-        <h3>⚡ {{ business.name }}</h3>
+        <a href="{{ url_for('index') }}" style="display:inline-block;margin-bottom:.75rem;text-decoration:none;">
+          <h3 style="margin:0;">{{ business.name }}</h3>
+        </a>
         <p>{{ business.tagline }}<br>Your trusted partner for premium vehicles and solar energy solutions.</p>
         <div class="footer-social">
           <a href="{{ business.facebook }}" class="social-btn" title="Facebook">f</a>
           <a href="{{ business.instagram }}" class="social-btn" title="Instagram">📸</a>
-          <a href="https://wa.me/{{ business.whatsapp }}" class="social-btn" title="WhatsApp">💬</a>
+          <a href="https://wa.me/{{ business.whatsapp }}" class="social-btn js-wa-track" data-wa-context="Footer Social Icon" title="WhatsApp">💬</a>
         </div>
       </div>
       <div class="footer-col">
@@ -98,6 +192,8 @@
           <li><a href="{{ url_for('loan') }}">Loans</a></li>
           <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
           <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+          <li><a href="{{ url_for('sales_login') }}">Sales Login</a></li>
+          <li><a href="{{ url_for('sales_register') }}">Join Sales Team</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -130,7 +226,7 @@
 
 <!-- WhatsApp FAB -->
 <a href="https://wa.me/{{ business.whatsapp }}?text=Hello%2C%20I%20am%20interested%20in%20your%20vehicles%20and%20solar%20systems."
-   class="whatsapp-fab" id="whatsappBtn" target="_blank" rel="noopener" title="Chat on WhatsApp">
+   class="whatsapp-fab js-wa-track" data-wa-context="Floating WhatsApp Button" id="whatsappBtn" target="_blank" rel="noopener" title="Chat on WhatsApp">
   💬
 </a>
 
@@ -158,7 +254,7 @@
 .whatsapp-fab:hover { transform: scale(1.1); }
 </style>
 
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}?v=7"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

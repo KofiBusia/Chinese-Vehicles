@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join Our Sales Team — China Cars in Ghana</title>
+
+  <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="China Cars in Ghana">
+  <meta property="og:url"         content="https://chinacarsinghana.com/sales/register">
+  <meta property="og:title"       content="Join Our Sales Team — China Cars in Ghana">
+  <meta property="og:description" content="Earn 1% commission on every vehicle & solar system you sell. Get your personal referral link, track earnings in real time. Sign up free — Accra, Ghana.">
+  <meta property="og:image"       content="https://chinacarsinghana.com/static/img/og-sales.jpg">
+  <meta property="og:image:width"  content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale"      content="en_GH">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="Join Our Sales Team — China Cars in Ghana">
+  <meta name="twitter:description" content="Earn 1% commission on every vehicle & solar system you sell. Sign up free.">
+  <meta name="twitter:image"       content="https://chinacarsinghana.com/static/img/og-sales.jpg">
+
+  <meta name="theme-color" content="#0f172a">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0f172a;
+      min-height: 100svh;
+      display: flex;
+      align-items: stretch;
+    }
+
+    /* Left panel */
+    .left {
+      display: none;
+      flex: 1;
+      background: linear-gradient(160deg, #0d2800 0%, #0a0f05 60%);
+      padding: 3rem;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    @media(min-width: 900px) { .left { display: flex; } }
+
+    .left::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(51,204,0,.18) 0%, transparent 70%);
+      top: -100px; right: -100px;
+    }
+
+    .left-logo {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .left-hero h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 900;
+      color: white;
+      line-height: 1.1;
+      letter-spacing: -.03em;
+      margin-bottom: 1rem;
+    }
+    .left-hero h1 span { color: #55E600; }
+    .left-hero p { color: rgba(255,255,255,.55); font-size: .95rem; line-height: 1.8; max-width: 380px; }
+
+    .perks { display: flex; flex-direction: column; gap: .85rem; margin-top: 2.5rem; }
+    .perk {
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      padding: .85rem 1rem;
+    }
+    .perk-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .perk-title { font-weight: 700; font-size: .88rem; color: white; }
+    .perk-sub { font-size: .75rem; color: rgba(255,255,255,.45); margin-top: .1rem; }
+
+    .left-footer { font-size: .75rem; color: rgba(255,255,255,.25); }
+
+    /* Right panel (form) */
+    .right {
+      flex: 0 0 100%;
+      max-width: 100%;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+      overflow-y: auto;
+    }
+    @media(min-width: 900px) { .right { flex: 0 0 480px; max-width: 480px; } }
+
+    .form-wrap { max-width: 400px; margin: 0 auto; width: 100%; }
+
+    .mobile-logo {
+      display: flex; align-items: center; gap: .5rem;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem; font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 2rem;
+    }
+    @media(min-width: 900px) { .mobile-logo { display: none; } }
+
+    .form-heading { font-family: 'Poppins', sans-serif; font-size: 1.6rem; font-weight: 800; color: #0f172a; margin-bottom: .25rem; }
+    .form-sub { font-size: .85rem; color: #64748b; margin-bottom: 2rem; line-height: 1.6; }
+
+    .flash {
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      font-size: .83rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .flash.error   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .flash.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 700;
+      color: #374151;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: .4rem;
+    }
+    .form-control {
+      width: 100%;
+      padding: .75rem 1rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: .9rem;
+      font-family: inherit;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    .form-control:focus { border-color: #33CC00; background: white; }
+    .form-control::placeholder { color: #94a3b8; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+    .btn-submit {
+      width: 100%;
+      padding: .9rem;
+      background: linear-gradient(135deg, #33CC00, #28A800);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: .95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: .02em;
+      margin-top: .5rem;
+      box-shadow: 0 4px 14px rgba(51,204,0,.35);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(51,204,0,.45); }
+    .btn-submit:active { transform: none; }
+
+    .divider { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0; }
+    .divider hr { flex: 1; border: none; border-top: 1px solid #e2e8f0; }
+    .divider span { font-size: .75rem; color: #94a3b8; white-space: nowrap; }
+
+    .login-link {
+      text-align: center;
+      font-size: .83rem;
+      color: #64748b;
+    }
+    .login-link a { color: #33CC00; font-weight: 700; text-decoration: none; }
+
+    .code-note {
+      background: #f0fff0;
+      border: 1px solid #b6f5b6;
+      border-radius: 10px;
+      padding: .75rem 1rem;
+      font-size: .78rem;
+      color: #1a7a00;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Password field extras */
+    .pw-wrap { position: relative; }
+    .pw-wrap .form-control { padding-right: 2.9rem; }
+    .pw-toggle {
+      position: absolute; top: 50%; right: .5rem; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      font-size: 1.05rem; padding: .35rem; line-height: 1;
+      color: #64748b; border-radius: 6px;
+    }
+    .pw-toggle:hover { background: #f1f5f9; }
+    .pw-toggle.showing { background: #dcfce7; }
+    .pw-meter { height: 5px; background: #e2e8f0; border-radius: 4px; margin-top: .45rem; overflow: hidden; }
+    .pw-meter-bar { height: 100%; width: 0; border-radius: 4px; transition: width .25s, background .25s; }
+    .pw-hint { font-size: .74rem; color: #64748b; margin-top: .3rem; line-height: 1.5; }
+    .pw-hint.ok    { color: #15803d; font-weight: 600; }
+    .pw-hint.bad   { color: #b91c1c; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- Left branding panel -->
+<div class="left">
+  <div class="left-logo">
+  <span style="font-weight:800;">🚗 {{ business.name }}</span>
+</div>
+
+  <div class="left-hero">
+    <h1>Sell. Earn.<br><span>Grow.</span></h1>
+    <p>Join our network of top-performing sales representatives. Share your unique link — earn commission on every vehicle and solar system sold.</p>
+
+    <div class="perks">
+      <div class="perk">
+        <div class="perk-icon">💰</div>
+        <div>
+          <div class="perk-title">1% Commission Per Sale</div>
+          <div class="perk-sub">1% of the full vehicle or solar system price — paid on full customer payment</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">🔗</div>
+        <div>
+          <div class="perk-title">Your Personal Referral Link</div>
+          <div class="perk-sub">Share it on WhatsApp, Facebook, anywhere</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">📊</div>
+        <div>
+          <div class="perk-title">Live Sales Dashboard</div>
+          <div class="perk-sub">Track every lead, order, and commission in real time</div>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">🚗</div>
+        <div>
+          <div class="perk-title">Premium Inventory</div>
+          <div class="perk-sub">Vehicles &amp; solar systems with Republic Bank financing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="left-footer">© {{ business.name if business else 'China Cars in Ghana' }} — Accra, Ghana</div>
+</div>
+
+<!-- Right form panel -->
+<div class="right">
+  <div class="form-wrap">
+
+    <div class="mobile-logo">
+      🚗 {{ business.name }}
+    </div>
+
+    <div class="form-heading">Create Your Account</div>
+    <p class="form-sub">Fill in your details to join the sales team. Your unique referral code is generated automatically.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div class="flash {{ cat }}">
+      {% if cat == 'success' %}✅{% else %}⚠️{% endif %} {{ msg }}
+    </div>
+    {% endfor %}
+    {% endwith %}
+
+    <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:.9rem 1.1rem;font-size:.8rem;color:#166534;line-height:1.7;margin-bottom:1rem;">
+      <div style="font-weight:800;font-size:.85rem;margin-bottom:.35rem;">💰 Commission Structure</div>
+      <div><strong>1%</strong> of the full sale value — on every vehicle or solar system you sell.</div>
+      <div style="margin-top:.25rem;color:#15803d;">Commission is paid once the customer has made <strong>full payment</strong>.</div>
+    </div>
+
+    <div class="code-note">
+      🔑 Your referral code is auto-generated from your name (e.g. <strong>KM4821</strong>). Share your link after signing up to start earning.
+    </div>
+
+    <form method="post">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" name="full_name" class="form-control" required placeholder="e.g. Kwame Mensah" autofocus>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Phone *</label>
+          <input type="tel" name="phone" class="form-control" required placeholder="+233 50 000 0000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="you@example.com">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <div class="pw-wrap">
+          <input type="password" name="password" id="pwInput" class="form-control" required
+                 placeholder="Min. 8 characters, letters &amp; numbers" autocomplete="new-password">
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">👁</button>
+        </div>
+        <div class="pw-meter"><div class="pw-meter-bar" id="pwMeterBar"></div></div>
+        <div class="pw-hint" id="pwHint">Use at least 8 characters with letters and numbers.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Confirm Password *</label>
+        <div class="pw-wrap">
+          <input type="password" name="confirm" id="pwConfirm" class="form-control" required
+                 placeholder="Repeat password" autocomplete="new-password">
+          <button type="button" class="pw-toggle" id="pwConfirmToggle" aria-label="Show password">👁</button>
+        </div>
+        <div class="pw-hint" id="pwMatchHint"></div>
+      </div>
+
+      <button type="submit" class="btn-submit">🚀 Create My Account &amp; Get My Link</button>
+    </form>
+
+    <div class="divider"><hr><span>Already registered?</span><hr></div>
+    <div class="login-link"><a href="{{ url_for('sales_login') }}">Log in to your dashboard →</a></div>
+
+  </div>
+</div>
+
+<script>
+const pw       = document.getElementById('pwInput');
+const pw2      = document.getElementById('pwConfirm');
+const meterBar = document.getElementById('pwMeterBar');
+const hint     = document.getElementById('pwHint');
+const matchHint= document.getElementById('pwMatchHint');
+
+function wireToggle(btnId, input) {
+  const btn = document.getElementById(btnId);
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.classList.toggle('showing', show);
+    btn.textContent = show ? '🙈' : '👁';
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+}
+wireToggle('pwToggle', pw);
+wireToggle('pwConfirmToggle', pw2);
+
+function strength(v) {
+  let score = 0;
+  if (v.length >= 8)  score++;
+  if (v.length >= 12) score++;
+  if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
+  if (/\d/.test(v))   score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  return score; // 0–5
+}
+function meetsMinimum(v) {
+  return v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
+}
+
+pw.addEventListener('input', () => {
+  const v = pw.value;
+  if (!v) {
+    meterBar.style.width = '0';
+    hint.className = 'pw-hint';
+    hint.textContent = 'Use at least 8 characters with letters and numbers.';
+    return;
+  }
+  const s = strength(v);
+  const pct    = [10, 25, 45, 65, 85, 100][s];
+  const colour = ['#dc2626','#dc2626','#f59e0b','#f59e0b','#22c55e','#16a34a'][s];
+  const label  = ['Very weak','Weak','Fair','Good','Strong','Very strong'][s];
+  meterBar.style.width = pct + '%';
+  meterBar.style.background = colour;
+  if (!meetsMinimum(v)) {
+    hint.className = 'pw-hint bad';
+    hint.textContent = label + ' — needs at least 8 characters with letters and numbers.';
+  } else {
+    hint.className = 'pw-hint ok';
+    hint.textContent = label + (s >= 4 ? ' ✓' : ' ✓ (tip: add capitals or symbols to make it stronger)');
+  }
+  checkMatch();
+});
+
+function checkMatch() {
+  if (!pw2.value) { matchHint.textContent=''; matchHint.className='pw-hint'; return; }
+  const ok = pw.value === pw2.value;
+  matchHint.className = 'pw-hint ' + (ok ? 'ok' : 'bad');
+  matchHint.textContent = ok ? 'Passwords match ✓' : 'Passwords do not match.';
+}
+pw2.addEventListener('input', checkMatch);
+
+document.querySelector('form').addEventListener('submit', (e) => {
+  if (!meetsMinimum(pw.value)) {
+    e.preventDefault();
+    hint.className = 'pw-hint bad';
+    hint.textContent = 'Password must be at least 8 characters and include letters and numbers.';
+    pw.focus();
+  } else if (pw.value !== pw2.value) {
+    e.preventDefault();
+    checkMatch();
+    pw2.focus();
+  }
+});
+</script>
+
+</body>
+</html>

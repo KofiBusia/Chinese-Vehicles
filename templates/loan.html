@@ -1,24 +1,87 @@
 {% extends "base.html" %}
-{% block title %}Apply for a Loan — {{ business.name }}{% endblock %}
+{% block title %}Car & Solar Loans in Ghana — Republic Bank & Access Bank Financing | {{ business.name }}{% endblock %}
+{% block meta_description %}Apply for vehicle or solar financing in Ghana. Flexible loan packages through Republic Bank and Access Bank — apply online in minutes with China Cars in Ghana.{% endblock %}
 
 {% block content %}
 
 <div class="loan-hero">
-  <div style="display:inline-flex;align-items:center;gap:.5rem;margin-bottom:1rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.5);">
-    In partnership with
+  <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.5);margin-bottom:1rem;">
+    Official Financing Partners
   </div>
-  <div class="bank-badge" style="margin-bottom:1.5rem;">
-    <div class="bank-logo">RB</div>
-    <span>Republic Bank — Trusted Financing Partner</span>
+  <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;">
+    <div class="bank-badge">
+      <div class="bank-logo">RB</div>
+      <span>Republic Bank Ghana</span>
+    </div>
+    <div class="bank-badge" style="background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.3);">
+      <div class="bank-logo" style="background:#dc2626;color:white;">AB</div>
+      <span>Access Bank Ghana</span>
+    </div>
+    <div class="bank-badge" style="background:rgba(109,40,217,.12);border-color:rgba(109,40,217,.3);">
+      <div class="bank-logo" style="background:#6d28d9;color:white;">OB</div>
+      <span>OmniBSIC Bank Ghana</span>
+    </div>
   </div>
   <h1>Apply for a Loan</h1>
-  <p>Drive your dream vehicle or power your home with solar energy. Complete the form below and we'll process your application within 24–48 hours.</p>
+  <p>Drive your dream vehicle or power your home with solar energy. Choose your preferred bank, complete the form below and we'll process your application within 24–48 hours.</p>
 </div>
 
 <section class="loan-form-section">
   <div class="loan-form-inner">
 
     <form method="post" action="{{ url_for('loan') }}">
+
+      <!-- Step 0: Bank Selection -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="form-card-icon">🏦</div>
+          <div>
+            <div class="form-card-title">Choose Your Financing Bank</div>
+            <div style="font-size:.8rem;color:var(--mid);">Select which bank you'd like to apply through</div>
+          </div>
+        </div>
+        <div class="form-card-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+
+            <label id="lbl-republic" for="bankRepublic" style="display:flex;flex-direction:column;gap:.5rem;cursor:pointer;padding:1.25rem;border:2px solid var(--blue);border-radius:12px;background:rgba(37,99,235,.04);transition:all .2s;">
+              <div style="display:flex;align-items:center;gap:.65rem;">
+                <input type="radio" name="bank_choice" id="bankRepublic" value="republic" checked style="accent-color:var(--blue);">
+                <div style="width:34px;height:34px;background:#28A800;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.6rem;color:white;flex-shrink:0;">RB</div>
+                <span style="font-weight:700;font-size:.95rem;">Republic Bank Ghana</span>
+              </div>
+              <div style="font-size:.8rem;color:var(--mid);line-height:1.5;padding-left:1.75rem;">
+                Interest Rate: <strong style="color:var(--blue);">12% – 14% p.a.</strong><br>
+                Quick decisions · Established vehicle & solar financing
+              </div>
+            </label>
+
+            <label id="lbl-access" for="bankAccess" style="display:flex;flex-direction:column;gap:.5rem;cursor:pointer;padding:1.25rem;border:2px solid #e5e7eb;border-radius:12px;background:transparent;transition:all .2s;">
+              <div style="display:flex;align-items:center;gap:.65rem;">
+                <input type="radio" name="bank_choice" id="bankAccess" value="access" style="accent-color:#dc2626;">
+                <div style="width:34px;height:34px;background:#dc2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.6rem;color:white;flex-shrink:0;">AB</div>
+                <span style="font-weight:700;font-size:.95rem;">Access Bank Ghana</span>
+              </div>
+              <div style="font-size:.8rem;color:var(--mid);line-height:1.5;padding-left:1.75rem;">
+                Interest Rate: <strong style="color:#dc2626;">10% – 16% p.a.</strong><br>
+                Competitive rates · Pan-African banking group
+              </div>
+            </label>
+
+            <label id="lbl-omnibsic" for="bankOmnibsic" style="display:flex;flex-direction:column;gap:.5rem;cursor:pointer;padding:1.25rem;border:2px solid #e5e7eb;border-radius:12px;background:transparent;transition:all .2s;">
+              <div style="display:flex;align-items:center;gap:.65rem;">
+                <input type="radio" name="bank_choice" id="bankOmnibsic" value="omnibsic" style="accent-color:#6d28d9;">
+                <div style="width:34px;height:34px;background:#6d28d9;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.6rem;color:white;flex-shrink:0;">OB</div>
+                <span style="font-weight:700;font-size:.95rem;">OmniBSIC Bank Ghana</span>
+              </div>
+              <div style="font-size:.8rem;color:var(--mid);line-height:1.5;padding-left:1.75rem;">
+                Interest Rate: <strong style="color:#6d28d9;">14% – 15% p.a.</strong><br>
+                Personalized service · Flexible vehicle & solar financing
+              </div>
+            </label>
+
+          </div>
+        </div>
+      </div>
 
       <!-- Step 1: Personal Info -->
       <div class="form-card">
@@ -30,34 +93,37 @@
           </div>
         </div>
         <div class="form-card-body">
+          {% set f = form if form is defined else {} %}
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label">First Name <span class="req">*</span></label>
-              <input type="text" name="first_name" class="form-control" required placeholder="John">
+              <input type="text" name="first_name" class="form-control" required placeholder="John" value="{{ f.get('first_name', '') }}">
             </div>
             <div class="form-group">
               <label class="form-label">Last Name <span class="req">*</span></label>
-              <input type="text" name="last_name" class="form-control" required placeholder="Smith">
+              <input type="text" name="last_name" class="form-control" required placeholder="Smith" value="{{ f.get('last_name', '') }}">
             </div>
             <div class="form-group">
               <label class="form-label">Email Address <span class="req">*</span></label>
-              <input type="email" name="email" class="form-control" required placeholder="john@example.com">
+              <input type="email" name="email" id="loanEmail" class="form-control" required placeholder="john@example.com" value="{{ f.get('email', '') }}">
+              <div class="field-error" id="emailError">Please enter a valid email address (e.g. name@example.com).</div>
             </div>
             <div class="form-group">
               <label class="form-label">Phone Number <span class="req">*</span></label>
-              <input type="tel" name="phone" class="form-control" required placeholder="+1 (868) 000-0000">
+              <input type="tel" name="phone" id="loanPhone" class="form-control" required placeholder="050 000 0000 or +233 50 000 0000" value="{{ f.get('phone', '') }}">
+              <div class="field-error" id="phoneError">Please enter a valid Ghana phone number, e.g. 050 000 0000 or +233 50 000 0000.</div>
             </div>
             <div class="form-group">
               <label class="form-label">Date of Birth</label>
-              <input type="date" name="date_of_birth" class="form-control">
+              <input type="date" name="date_of_birth" class="form-control" value="{{ f.get('date_of_birth', '') }}">
             </div>
             <div class="form-group">
               <label class="form-label">National ID / Passport Number</label>
-              <input type="text" name="id_number" class="form-control" placeholder="ID number">
+              <input type="text" name="id_number" class="form-control" placeholder="ID number" value="{{ f.get('id_number', '') }}">
             </div>
             <div class="form-group full">
               <label class="form-label">Home Address</label>
-              <textarea name="address" class="form-control" rows="2" placeholder="Street, City, Country"></textarea>
+              <textarea name="address" class="form-control" rows="2" placeholder="Street, City, Country">{{ f.get('address', '') }}</textarea>
             </div>
           </div>
         </div>
@@ -87,6 +153,7 @@
                   <input type="radio" name="product_type" value="solar" id="typeSolar"
                          {% if preselect_solar %}checked{% endif %}
                          style="accent-color:var(--solar);">
+                  <!-- preselect_solar = -1 means "solar tab active but no specific item" -->
                   <span style="font-weight:600;">☀️ Solar System</span>
                 </label>
               </div>
@@ -99,8 +166,9 @@
                 <option value="">— Choose a vehicle —</option>
                 {% for v in vehicles %}
                 <option value="{{ v.id }}" data-price="{{ v.price }}"
+                        data-price-ghs="{{ (v.price * USD_TO_GHS)|round(0)|int }}"
                         {% if preselect_vehicle == v.id %}selected{% endif %}>
-                  {{ v.name }} {% if v.year %}({{ v.year }}){% endif %} — {{ v.price | currency }}
+                  {{ v.name }} {% if v.year %}({{ v.year }}){% endif %} — {{ v.price | ghs }}
                 </option>
                 {% endfor %}
               </select>
@@ -113,8 +181,9 @@
                 <option value="">— Choose a solar system —</option>
                 {% for s in solar_systems %}
                 <option value="{{ s.id }}" data-price="{{ s.price }}"
+                        data-price-ghs="{{ (s.price * USD_TO_GHS)|round(0)|int }}"
                         {% if preselect_solar == s.id %}selected{% endif %}>
-                  {{ s.name }} — {{ s.price | currency }}
+                  {{ s.name }} — {{ s.price | ghs }}
                 </option>
                 {% endfor %}
               </select>
@@ -140,14 +209,18 @@
         <div class="form-card-body">
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label">Deposit / Down Payment ($)</label>
-              <input type="number" name="deposit_amount" id="deposit_amount" class="form-control"
-                     placeholder="0.00" min="0" step="0.01">
+              <label class="form-label">Deposit / Down Payment (GH₵)</label>
+              <input type="number" id="deposit_ghs" class="form-control"
+                     placeholder="e.g. 15000" min="0" step="1" oninput="syncDeposit()">
+              <small id="deposit_usd_hint" style="color:#6b7280;font-size:.78rem;margin-top:.3rem;display:block;"></small>
+              <input type="hidden" name="deposit_amount" id="deposit_amount">
             </div>
             <div class="form-group">
-              <label class="form-label">Loan Amount Required ($)</label>
-              <input type="number" name="loan_amount" id="loan_amount" class="form-control"
-                     placeholder="0.00" min="0" step="0.01">
+              <label class="form-label">Loan Amount Required (GH₵)</label>
+              <input type="number" id="loan_amount_ghs" class="form-control"
+                     placeholder="e.g. 80000" min="0" step="1" oninput="syncLoan()">
+              <small id="loan_usd_hint" style="color:#6b7280;font-size:.78rem;margin-top:.3rem;display:block;"></small>
+              <input type="hidden" name="loan_amount" id="loan_amount">
             </div>
             <div class="form-group">
               <label class="form-label">Loan Term <span class="req">*</span></label>
@@ -175,16 +248,31 @@
                 <div class="loan-preview-label">Term</div>
                 <div class="loan-preview-value" id="previewTerm">—</div>
               </div>
-              <div class="loan-preview-item">
-                <div class="loan-preview-label">Est. Monthly Payment</div>
-                <div class="loan-preview-value" id="previewMonthly">—</div>
+              <div class="loan-preview-item" style="grid-column:1/-1;">
+                <div class="loan-preview-label">Interest Rate Range <span id="previewBankName" style="font-weight:400;opacity:.7;">(Republic Bank)</span></div>
+                <div class="loan-preview-value" id="previewRate" style="font-size:1.1rem;">12% – 14% p.a.</div>
               </div>
               <div class="loan-preview-item">
-                <div class="loan-preview-label">Est. Total Repayment</div>
-                <div class="loan-preview-value" id="previewTotal">—</div>
+                <div class="loan-preview-label">Est. Monthly — Low End</div>
+                <div class="loan-preview-value" id="previewMonthlyLow">—</div>
+              </div>
+              <div class="loan-preview-item">
+                <div class="loan-preview-label">Est. Monthly — High End</div>
+                <div class="loan-preview-value" id="previewMonthlyHigh">—</div>
+              </div>
+              <div class="loan-preview-item">
+                <div class="loan-preview-label">Est. Total — Low End</div>
+                <div class="loan-preview-value" id="previewTotalLow">—</div>
+              </div>
+              <div class="loan-preview-item">
+                <div class="loan-preview-label">Est. Total — High End</div>
+                <div class="loan-preview-value" id="previewTotalHigh">—</div>
               </div>
             </div>
-            <p style="font-size:.72rem;opacity:.5;margin-top:.75rem;">*Estimates based on ~7% p.a. Actual rates set by Republic Bank. Subject to approval.</p>
+            <!-- keep these IDs so main.js doesn't error — hidden, updated by our script -->
+            <span id="previewMonthly" style="display:none;"></span>
+            <span id="previewTotal"   style="display:none;"></span>
+            <p style="font-size:.72rem;opacity:.5;margin-top:.75rem;" id="rateDisclaimer">*Estimates use the min and max rate of your chosen bank. Actual rate determined by bank after credit assessment. Subject to approval.</p>
           </div>
         </div>
       </div>
@@ -235,7 +323,7 @@
           <div style="display:flex;gap:.75rem;align-items:flex-start;margin-bottom:1.5rem;padding:1rem;background:var(--light);border-radius:8px;">
             <input type="checkbox" name="consent" id="consent" required style="margin-top:.25rem;accent-color:var(--blue);">
             <label for="consent" style="font-size:.85rem;color:var(--mid);line-height:1.6;cursor:pointer;">
-              I confirm that the information provided is accurate and I consent to {{ business.name }} sharing my details with <strong>Republic Bank</strong> for the purpose of processing this loan application. I understand the bank will perform a credit assessment.
+              I confirm that the information provided is accurate and I consent to {{ business.name }} sharing my details with <strong id="consentBankName">Republic Bank Ghana</strong> for the purpose of processing this loan application. I understand the bank will perform a credit assessment.
             </label>
           </div>
           <button type="submit" class="btn-submit">
@@ -251,6 +339,121 @@
   </div>
 </section>
 
+<script>
+window.USD_TO_GHS = {{ USD_TO_GHS }};
+
+const BANK_CONFIG = {
+  republic: { label: 'Republic Bank Ghana', min: 12, max: 14 },
+  access:   { label: 'Access Bank Ghana',   min: 10, max: 16 },
+  omnibsic: { label: 'OmniBSIC Bank Ghana', min: 14, max: 15 }
+};
+let currentBank = 'republic';
+
+// ── GHS ↔ USD sync ────────────────────────────────────────────────────────
+const GHS = window.USD_TO_GHS || 15.5;
+
+function fmtGhs(v) {
+  return 'GH₵ ' + v.toLocaleString('en-GH', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtUsd(v) {
+  return '≈ $' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' USD';
+}
+
+function syncDeposit() {
+  const ghs = parseFloat(document.getElementById('deposit_ghs').value) || 0;
+  document.getElementById('deposit_amount').value = ghs ? (ghs / GHS).toFixed(2) : '';
+  document.getElementById('deposit_usd_hint').textContent = ghs ? fmtUsd(ghs / GHS) : '';
+  updateCalc();
+}
+function syncLoan() {
+  const ghs = parseFloat(document.getElementById('loan_amount_ghs').value) || 0;
+  document.getElementById('loan_amount').value = ghs ? (ghs / GHS).toFixed(2) : '';
+  document.getElementById('loan_usd_hint').textContent = ghs ? fmtUsd(ghs / GHS) : '';
+  updateCalc();
+}
+
+// ── Calculator ─────────────────────────────────────────────────────────────
+function calcMonthly(loanGhs, annualPct, months) {
+  if (!loanGhs || !months) return 0;
+  const r = annualPct / 100 / 12;
+  if (r === 0) return loanGhs / months;
+  return (loanGhs * r * Math.pow(1+r, months)) / (Math.pow(1+r, months) - 1);
+}
+
+function updateCalc() {
+  const loanGhs = parseFloat(document.getElementById('loan_amount_ghs').value) || 0;
+  const term    = parseInt(document.getElementById('loan_term')?.value || 36);
+  const cfg     = BANK_CONFIG[currentBank];
+
+  const mLow  = calcMonthly(loanGhs, cfg.min, term);
+  const mHigh = calcMonthly(loanGhs, cfg.max, term);
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+
+  set('previewLoan', loanGhs > 0 ? fmtGhs(loanGhs) + `<br><span style="font-size:.8em;opacity:.65;">${fmtUsd(loanGhs/GHS)}</span>` : '—');
+  set('previewTerm', term ? term + ' months' : '—');
+  set('previewMonthlyLow',  mLow  > 0 ? fmtGhs(mLow)        + `<br><span style="font-size:.8em;opacity:.65;">${fmtUsd(mLow/GHS)}</span>`        : '—');
+  set('previewMonthlyHigh', mHigh > 0 ? fmtGhs(mHigh)       + `<br><span style="font-size:.8em;opacity:.65;">${fmtUsd(mHigh/GHS)}</span>`       : '—');
+  set('previewTotalLow',    mLow  > 0 ? fmtGhs(mLow*term)   + `<br><span style="font-size:.8em;opacity:.65;">${fmtUsd(mLow*term/GHS)}</span>`   : '—');
+  set('previewTotalHigh',   mHigh > 0 ? fmtGhs(mHigh*term)  + `<br><span style="font-size:.8em;opacity:.65;">${fmtUsd(mHigh*term/GHS)}</span>`  : '—');
+}
+
+document.getElementById('loan_term')?.addEventListener('change', updateCalc);
+
+// ── Bank switch ────────────────────────────────────────────────────────────
+const BANK_LABELS = { republic: 'Republic Bank Ghana', access: 'Access Bank Ghana', omnibsic: 'OmniBSIC Bank Ghana' };
+
+function onBankChange() {
+  currentBank = document.querySelector('input[name="bank_choice"]:checked')?.value || 'republic';
+  const cfg   = BANK_CONFIG[currentBank];
+
+  document.getElementById('lbl-republic').style.borderColor = currentBank === 'republic' ? 'var(--blue)' : '#e5e7eb';
+  document.getElementById('lbl-republic').style.background  = currentBank === 'republic' ? 'rgba(37,99,235,.04)' : 'transparent';
+  document.getElementById('lbl-access').style.borderColor   = currentBank === 'access'   ? '#dc2626' : '#e5e7eb';
+  document.getElementById('lbl-access').style.background    = currentBank === 'access'   ? 'rgba(220,38,38,.04)' : 'transparent';
+  document.getElementById('lbl-omnibsic').style.borderColor = currentBank === 'omnibsic' ? '#6d28d9' : '#e5e7eb';
+  document.getElementById('lbl-omnibsic').style.background  = currentBank === 'omnibsic' ? 'rgba(109,40,217,.04)' : 'transparent';
+
+  const rateEl = document.getElementById('previewRate');
+  if (rateEl) rateEl.textContent = `${cfg.min}% – ${cfg.max}% p.a.`;
+  const bnEl = document.getElementById('previewBankName');
+  if (bnEl) bnEl.textContent = `(${cfg.label})`;
+  const cn = document.getElementById('consentBankName');
+  if (cn) cn.textContent = cfg.label;
+
+  updateCalc();
+}
+document.querySelectorAll('input[name="bank_choice"]').forEach(r => r.addEventListener('change', onBankChange));
+
+// ── Product auto-fill (GHS) ────────────────────────────────────────────────
+function afterProductFill() {
+  const vSel = document.getElementById('vehicle_id');
+  const sSel = document.getElementById('solar_id');
+  const vGrp = document.getElementById('vehicleGroup');
+  const sel  = vGrp?.style.display !== 'none' ? vSel : sSel;
+  if (!sel) return;
+  const opt      = sel.options[sel.selectedIndex];
+  const priceGhs = parseFloat(opt?.dataset.priceGhs || 0);
+  const depGhs   = parseFloat(document.getElementById('deposit_ghs').value || 0);
+  if (priceGhs > 0) {
+    const loanGhs = Math.max(0, priceGhs - depGhs);
+    document.getElementById('loan_amount_ghs').value = loanGhs.toFixed(0);
+    document.getElementById('loan_amount').value     = (loanGhs / GHS).toFixed(2);
+    document.getElementById('loan_usd_hint').textContent = fmtUsd(loanGhs / GHS);
+  }
+  updateCalc();
+}
+document.getElementById('vehicle_id')?.addEventListener('change', afterProductFill);
+document.getElementById('solar_id')?.addEventListener('change', afterProductFill);
+document.getElementById('deposit_ghs')?.addEventListener('input', () => { syncDeposit(); afterProductFill(); });
+
+// ── Init: fetch live GHS rate then render ─────────────────────────────────
+fetch('/api/ghs-rate')
+  .then(r => r.json())
+  .then(d => { window.USD_TO_GHS = d.rate; })
+  .catch(() => {})
+  .finally(() => { onBankChange(); updateCalc(); });
+</script>
 <script>
 // Wire up product_type radio buttons to show/hide groups
 document.querySelectorAll('input[name="product_type"]').forEach(radio => {
@@ -279,6 +482,44 @@ document.querySelectorAll('input[name="product_type"]').forEach(r => {
 });
 // Remove duplicate product_type from form
 document.querySelector('select[name="vehicle_id"]') && (document.querySelector('select[name="vehicle_id"]').name = 'vehicle_id');
+
+// ── Inline email / phone validation ──────────────────────────────────────
+const emailEl = document.getElementById('loanEmail');
+const phoneEl = document.getElementById('loanPhone');
+
+function validEmail(v) {
+  return /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v.trim());
+}
+function validGhPhone(v) {
+  let d = v.replace(/\D/g, '');
+  if (d.startsWith('00233')) d = d.slice(5);
+  else if (d.startsWith('233')) d = d.slice(3);
+  else if (d.startsWith('0') && d.length === 10) d = d.slice(1);
+  return d.length === 9;
+}
+function flagField(el, errId, ok) {
+  el.style.borderColor = ok ? '' : '#dc2626';
+  el.style.background  = ok ? '' : '#fef2f2';
+  document.getElementById(errId).style.display = ok ? 'none' : 'block';
+  return ok;
+}
+emailEl.addEventListener('blur', () => emailEl.value && flagField(emailEl, 'emailError', validEmail(emailEl.value)));
+emailEl.addEventListener('input', () => flagField(emailEl, 'emailError', true));
+phoneEl.addEventListener('blur', () => phoneEl.value && flagField(phoneEl, 'phoneError', validGhPhone(phoneEl.value)));
+phoneEl.addEventListener('input', () => flagField(phoneEl, 'phoneError', true));
+
+document.querySelector('form').addEventListener('submit', (e) => {
+  const okE = flagField(emailEl, 'emailError', validEmail(emailEl.value));
+  const okP = flagField(phoneEl, 'phoneError', validGhPhone(phoneEl.value));
+  if (!okE || !okP) {
+    e.preventDefault();
+    (okE ? phoneEl : emailEl).scrollIntoView({behavior:'smooth', block:'center'});
+  }
+});
 </script>
+
+<style>
+.field-error { display:none; font-size:.78rem; color:#dc2626; margin-top:.3rem; font-weight:600; }
+</style>
 
 {% endblock %}

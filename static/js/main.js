@@ -37,7 +37,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── Flash auto-dismiss ───────────────────────────────────────
   document.querySelectorAll('.flash').forEach(el => {
-    setTimeout(() => el.remove(), 6000);
+    const delay = el.classList.contains('flash-info') || el.classList.contains('flash-success')
+      ? 30000   // finance / referral messages: 30 s
+      : 6000;   // errors / warnings: 6 s
+    setTimeout(() => el.remove(), delay);
   });
 
   // ── Scroll reveal animations ─────────────────────────────────
@@ -182,25 +185,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateLoanPreview() {
-    const loan   = parseFloat(loanAmountEl?.value || 0);
-    const term   = parseInt(document.getElementById('loan_term')?.value || 12);
-    const rate   = 0.07 / 12;
-    let monthly  = 0;
-    if (loan > 0 && term > 0) {
-      monthly = (loan * rate * Math.pow(1+rate, term)) / (Math.pow(1+rate, term) - 1);
-    }
-    const previewMonthly = document.getElementById('previewMonthly');
-    const previewTotal   = document.getElementById('previewTotal');
-    const previewLoan    = document.getElementById('previewLoan');
-    const previewTerm    = document.getElementById('previewTerm');
-    if (previewMonthly) previewMonthly.textContent = monthly > 0 ? `$${monthly.toFixed(2)}` : '—';
-    if (previewTotal)   previewTotal.textContent   = monthly > 0 ? `$${(monthly * term).toFixed(2)}` : '—';
-    if (previewLoan)    previewLoan.textContent     = loan > 0 ? `$${loan.toLocaleString('en-US', {minimumFractionDigits: 2})}` : '—';
-    if (previewTerm)    previewTerm.textContent     = term ? `${term} months` : '—';
+    // Loan page now uses updateCalc() defined inline — this is a no-op there.
+    // Kept for any other context that calls it.
+    if (typeof updateCalc === 'function') { updateCalc(); return; }
   }
 
   document.getElementById('loan_term')?.addEventListener('change', updateLoanPreview);
-  document.getElementById('loan_amount')?.addEventListener('input', updateLoanPreview);
   updateLoanPreview();
 
   // ── Admin: file upload preview ───────────────────────────────
@@ -320,3 +310,60 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 });
+
+/* ── WhatsApp click tracking ──────────────────────────────────
+   Logs a click on any .js-wa-track link (context, destination number,
+   prefilled message, page) to the admin panel, then lets the browser
+   proceed to open WhatsApp as normal. Fire-and-forget: never blocks
+   or delays the link. */
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a.js-wa-track');
+  if (!link) return;
+  try {
+    const url = new URL(link.href, window.location.href);
+    const target = (url.pathname || '').replace(/^\//, '') || url.searchParams.get('phone') || '';
+    const payload = JSON.stringify({
+      context:    link.dataset.waContext || '',
+      target:     target,
+      message:    url.searchParams.get('text') || '',
+      page_url:   window.location.href,
+      vehicle_id: link.dataset.vehicleId || null,
+    });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/whatsapp-click', new Blob([payload], { type: 'application/json' }));
+    } else {
+      fetch('/api/whatsapp-click', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+    }
+  } catch (err) { /* never block the WhatsApp link on tracking failure */ }
+}, true);
+
+// ── Prevent double submission of public forms ───────────────────
+// A slow response used to tempt visitors into clicking "Send" again,
+// creating duplicate messages / orders / applications.
+if (!location.pathname.startsWith('/admin')) {
+  document.addEventListener('submit', e => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || (form.method || '').toLowerCase() !== 'post') return;
+    if (form.dataset.submitting === '1') { e.preventDefault(); return; }
+    // Defer so other handlers (confirm dialogs, validation) can cancel first,
+    // and so the clicked button's name/value is still sent.
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      form.dataset.submitting = '1';
+      form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])').forEach(b => {
+        b.disabled = true;
+        if (b.tagName === 'BUTTON') { b.dataset.label = b.innerHTML; b.innerHTML = 'Sending…'; }
+      });
+    }, 0);
+  });
+  // Re-enable if the user comes back via the browser's Back button (bfcache)
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-submitting="1"]').forEach(form => {
+      delete form.dataset.submitting;
+      form.querySelectorAll('button[disabled], input[type="submit"][disabled]').forEach(b => {
+        b.disabled = false;
+        if (b.dataset.label) b.innerHTML = b.dataset.label;
+      });
+    });
+  });
+}

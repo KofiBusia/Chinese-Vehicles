@@ -37,6 +37,42 @@
   </div>
 </div>
 
+<!-- Salesperson Summary Bar -->
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0;margin-bottom:2rem;background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:14px;overflow:hidden;">
+
+  <div style="text-align:center;padding:1.4rem 1rem;border-right:1px solid rgba(255,255,255,.07);">
+    <div style="font-size:2rem;font-weight:800;color:#60a5fa;line-height:1;">{{ stats.salespersons }}</div>
+    <div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-top:.35rem;text-transform:uppercase;letter-spacing:.08em;">Active Agents</div>
+  </div>
+
+  <div style="text-align:center;padding:1.4rem 1rem;border-right:1px solid rgba(255,255,255,.07);">
+    <div style="font-size:2rem;font-weight:800;color:#34d399;line-height:1;">{{ stats.sp_loans }}</div>
+    <div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-top:.35rem;text-transform:uppercase;letter-spacing:.08em;">Referred Loans</div>
+  </div>
+
+  <div style="text-align:center;padding:1.4rem 1rem;border-right:1px solid rgba(255,255,255,.07);">
+    <div style="font-size:2rem;font-weight:800;color:#f59e0b;line-height:1;">{{ stats.sp_orders }}</div>
+    <div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-top:.35rem;text-transform:uppercase;letter-spacing:.08em;">Referred Orders</div>
+  </div>
+
+  <div style="text-align:center;padding:1.4rem 1rem;border-right:1px solid rgba(255,255,255,.07);">
+    <div style="font-size:1.1rem;font-weight:800;color:#c4b5fd;line-height:1.3;">{{ stats.total_sp_revenue | ghs }}</div>
+    <div style="font-size:.7rem;color:rgba(196,181,253,.45);margin-top:.1rem;">{{ stats.total_sp_revenue | currency }}</div>
+    <div style="font-size:.68rem;color:rgba(255,255,255,.4);margin-top:.3rem;text-transform:uppercase;letter-spacing:.08em;">Total Revenue</div>
+  </div>
+
+  <div style="text-align:center;padding:1.4rem 1rem;border-right:1px solid rgba(255,255,255,.07);">
+    <div style="font-size:1.1rem;font-weight:800;color:#f9a8d4;line-height:1.3;">{{ stats.total_commission | ghs }}</div>
+    <div style="font-size:.7rem;color:rgba(249,168,212,.45);margin-top:.1rem;">{{ stats.total_commission | currency }}</div>
+    <div style="font-size:.68rem;color:rgba(255,255,255,.4);margin-top:.3rem;text-transform:uppercase;letter-spacing:.08em;">Total Commissions</div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:center;padding:1.4rem 1rem;">
+    <a href="{{ url_for('admin_salespersons') }}" style="padding:.6rem 1.1rem;background:#2563eb;color:white;border-radius:8px;font-size:.8rem;font-weight:700;text-decoration:none;white-space:nowrap;">Manage Team →</a>
+  </div>
+
+</div>
+
 <!-- Quick Actions -->
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;">
   <a href="{{ url_for('admin_add_vehicle') }}" style="display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;background:white;border-radius:10px;border:1px solid #e5e7eb;text-decoration:none;color:var(--dark);transition:box-shadow .2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.08)'" onmouseout="this.style.boxShadow=''">
@@ -131,6 +167,140 @@
     </table>
   </div>
 
+</div>
+
+<!-- ── Salesperson Activity ── -->
+<div style="margin-top:2rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    <h2 style="font-size:1rem;font-weight:800;color:var(--dark);">👥 Salesperson Activity</h2>
+    <a href="{{ url_for('admin_salespersons') }}" class="btn btn-outline btn-sm">Full Team →</a>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="table-card" style="margin-bottom:1.5rem;">
+    <div class="table-header">
+      <span class="table-title">🏆 Team Leaderboard</span>
+      <span style="font-size:.75rem;color:var(--mid);">Ranked by total revenue · highest first</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr>
+          <th style="width:36px;">#</th>
+          <th>Salesperson</th>
+          <th>Code</th>
+          <th>Sales</th>
+          <th>Total Revenue</th>
+          <th>Commission</th>
+          <th>Rate</th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+          {% for sp in salespersons %}
+          {% set rank = loop.index %}
+          {% set rev  = sp.total_revenue() %}
+          {% set com  = sp.commission_earned() %}
+          <tr style="{% if rank == 1 and rev > 0 %}background:#fffbeb;{% endif %}">
+
+            <!-- Rank -->
+            <td style="text-align:center;font-size:1.1rem;font-weight:800;padding-right:.25rem;">
+              {% if rank == 1 and rev > 0 %}🥇
+              {% elif rank == 2 and rev > 0 %}🥈
+              {% elif rank == 3 and rev > 0 %}🥉
+              {% else %}<span style="color:#cbd5e1;font-size:.85rem;">{{ rank }}</span>
+              {% endif %}
+            </td>
+
+            <!-- Name -->
+            <td>
+              <div style="font-weight:700;">{{ sp.full_name }}</div>
+              <div style="font-size:.72rem;color:var(--mid);">{{ sp.phone or sp.email or '—' }}</div>
+            </td>
+
+            <!-- Code -->
+            <td>
+              <code style="background:#f1f5f9;padding:.2rem .55rem;border-radius:4px;font-weight:700;color:var(--blue);font-size:.82rem;letter-spacing:.06em;">{{ sp.code }}</code>
+            </td>
+
+            <!-- Sales count -->
+            <td style="font-weight:700;color:var(--blue);text-align:center;">{{ sp.total_sales() }}</td>
+
+            <!-- Revenue: GHS primary, USD secondary -->
+            <td>
+              <div style="font-weight:700;font-size:.9rem;">{{ rev | ghs }}</div>
+              <div style="font-size:.72rem;color:var(--mid);">{{ rev | currency }}</div>
+            </td>
+
+            <!-- Commission: GHS primary, USD secondary -->
+            <td>
+              <div style="font-weight:700;color:var(--green);font-size:.9rem;">{{ com | ghs }}</div>
+              <div style="font-size:.72rem;color:var(--mid);">{{ com | currency }}</div>
+            </td>
+
+            <!-- Individual rate -->
+            <td style="font-size:.82rem;color:var(--mid);font-weight:600;">{{ sp.commission_pct }}%</td>
+
+            <td><a href="{{ url_for('admin_salesperson_sales', sid=sp.id) }}" class="btn btn-outline btn-sm">Details</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" style="text-align:center;padding:2.5rem;color:var(--mid);">No salespersons yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Referred Activity -->
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">Recent Referred Activity</span>
+      <span style="font-size:.75rem;color:var(--mid);">All loans &amp; orders brought in by salespersons</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr>
+          <th>Salesperson</th>
+          <th>Type</th>
+          <th>Customer</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr></thead>
+        <tbody>
+          {% for act in sp_activity %}
+          <tr>
+            <td>
+              <div style="font-weight:700;font-size:.85rem;">{{ act.sp_name or '—' }}</div>
+              <code style="background:#f1f5f9;padding:.15rem .4rem;border-radius:4px;font-size:.72rem;color:var(--blue);font-weight:700;">{{ act.sp_code }}</code>
+            </td>
+            <td>
+              {% if act.type == 'loan' %}
+              <span class="badge badge-blue">🏦 Loan</span>
+              {% else %}
+              <span class="badge badge-yellow">🚗 Order</span>
+              {% endif %}
+            </td>
+            <td style="font-weight:600;font-size:.85rem;">{{ act.customer }}</td>
+            <td style="font-size:.82rem;color:var(--mid);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ act.product or '—' }}</td>
+            <td style="font-weight:700;font-size:.85rem;">
+              {% if act.amount %}{{ act.amount | currency }}{% else %}—{% endif %}
+            </td>
+            <td>
+              {% if act.status == 'approved' %}<span class="badge badge-green">Approved</span>
+              {% elif act.status == 'confirmed' %}<span class="badge badge-green">Confirmed</span>
+              {% elif act.status == 'rejected' or act.status == 'cancelled' %}<span class="badge badge-red">{{ act.status | title }}</span>
+              {% elif act.status == 'processing' %}<span class="badge badge-blue">Processing</span>
+              {% else %}<span class="badge badge-yellow">Pending</span>{% endif %}
+            </td>
+            <td style="font-size:.78rem;color:var(--mid);">{{ act.date.strftime('%b %d, %Y') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--mid);">No salesperson-referred activity yet. Share referral links to start tracking.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 {% endblock %}
