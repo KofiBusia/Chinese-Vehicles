@@ -185,12 +185,38 @@
             style="display:inline;">
         <button type="submit" class="btn-del">🗑 Delete</button>
       </form>
+      <form method="post" action="{{ url_for('admin_block_contact', cid=c.id) }}"
+            data-confirm="Block {{ c.email }}{% if c.ip_address %} (IP {{ c.ip_address }}){% endif %} and delete ALL their messages? Future messages from them will be silently ignored."
+            onsubmit="return confirm(this.dataset.confirm);"
+            style="display:inline;">
+        <button type="submit" class="btn-del" style="margin-left:.4rem;">🚫 Block sender</button>
+      </form>
     </div>
 
   </div>
   {% else %}
   <div class="empty-state">📭 No messages yet.</div>
   {% endfor %}
+</div>
+
+<div class="msg-card" style="margin-top:2rem;">
+  <div class="msg-head">
+    <div class="msg-from">🚫 Blocked senders ({{ blocked | length }})</div>
+  </div>
+  <div class="msg-body">
+    {% for b in blocked %}
+    <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid #f3f4f6;flex-wrap:wrap;">
+      <span style="font-size:.65rem;font-weight:700;text-transform:uppercase;color:#6b7280;min-width:3rem;">{{ b.kind }}</span>
+      <strong style="font-size:.875rem;">{{ b.value }}</strong>
+      <span style="font-size:.78rem;color:#9ca3af;">{{ b.reason or '' }} · {{ b.created_at.strftime('%b %d, %Y') }}</span>
+      <form method="post" action="{{ url_for('admin_unblock_sender', bid=b.id) }}" style="margin-left:auto;">
+        <button type="submit" class="btn-del" style="margin-left:0;">Unblock</button>
+      </form>
+    </div>
+    {% else %}
+    <div style="font-size:.85rem;color:#9ca3af;">No blocked senders.</div>
+    {% endfor %}
+  </div>
 </div>
 
 {% endblock %}
