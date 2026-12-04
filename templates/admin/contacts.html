@@ -43,13 +43,46 @@
               <a href="https://wa.me/{{ c.phone | replace(' ','') | replace('+','') | replace('-','') }}" class="btn btn-outline btn-sm" target="_blank">💬</a>
               {% endif %}
               <form method="post" action="{{ url_for('admin_delete_contact', cid=c.id) }}" class="confirm-delete" style="display:inline;">
-                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+                <button type="submit" class="btn btn-danger btn-sm" title="Delete this message">🗑</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_block_contact', cid=c.id) }}" style="display:inline;"
+                    data-confirm="Block {{ c.email }}{% if c.ip_address %} (IP {{ c.ip_address }}){% endif %} and delete ALL their messages?"
+                    onsubmit="return confirm(this.dataset.confirm);">
+                <button type="submit" class="btn btn-danger btn-sm" title="Block this sender">🚫 Block</button>
               </form>
             </div>
           </td>
         </tr>
         {% else %}
         <tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--mid);">No messages yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-card" style="margin-top:1.5rem;">
+  <div class="table-header">
+    <span class="table-title">🚫 Blocked Senders ({{ blocked | length }})</span>
+  </div>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Type</th><th>Value</th><th>From</th><th>Blocked On</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for b in blocked %}
+        <tr>
+          <td style="font-size:.8rem;text-transform:uppercase;">{{ b.kind }}</td>
+          <td style="font-weight:700;">{{ b.value }}</td>
+          <td style="font-size:.82rem;color:var(--mid);">{{ b.reason or '' }}</td>
+          <td style="font-size:.78rem;color:var(--mid);white-space:nowrap;">{{ b.created_at.strftime('%b %d, %Y') }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_unblock', bid=b.id) }}" style="display:inline;">
+              <button type="submit" class="btn btn-outline btn-sm">Unblock</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--mid);">No blocked senders.</td></tr>
         {% endfor %}
       </tbody>
     </table>

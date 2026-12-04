@@ -80,6 +80,10 @@
         </div>
         <div class="form-card-body">
           <form method="post" action="{{ url_for('contact') }}">
+            <!-- Honeypot: hidden from people, bots fill it in and get filtered -->
+            <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+              <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
             <div class="form-grid">
               <div class="form-group">
                 <label class="form-label">Your Name <span class="req">*</span></label>

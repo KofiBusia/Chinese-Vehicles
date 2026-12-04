@@ -4,15 +4,18 @@ import uuid
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for,
                    flash, session, jsonify)
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
+# Render sits behind a proxy: trust one X-Forwarded-For hop so remote_addr is the real client IP
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'autopow3r-s3cr3t-k3y-2024-change-me')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///dealership.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -232,6 +235,15 @@ class Contact(db.Model):
     subject    = db.Column(db.String(200))
     message    = db.Column(db.Text, nullable=False)
     status     = db.Column(db.String(20), default='unread')
+    ip_address = db.Column(db.String(64))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class BlockedSender(db.Model):
+    id         = db.Column(db.Integer, primary_key=True)
+    kind       = db.Column(db.String(10), nullable=False)   # 'email' | 'ip'
+    value      = db.Column(db.String(200), nullable=False, index=True)
+    reason     = db.Column(db.String(200))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
@@ -532,18 +544,73 @@ def loan():
                            preselect_solar=preselect_s)
 
 
+# ── Contact-form spam protection ── #
+CONTACT_RATE_LIMIT  = 3                      # max messages ...
+CONTACT_RATE_WINDOW = timedelta(minutes=10)  # ... per IP or email within this window
+CONTACT_DUP_WINDOW  = timedelta(hours=24)    # identical message from same sender is dropped
+
+# Durable blocks that survive a database reset (comma-separated env vars on Render)
+ENV_BLOCKED_EMAILS = {e.strip().lower() for e in os.environ.get('BLOCKED_EMAILS', '').split(',') if e.strip()}
+ENV_BLOCKED_IPS    = {i.strip() for i in os.environ.get('BLOCKED_IPS', '').split(',') if i.strip()}
+
+
+def client_ip():
+    return (request.remote_addr or '')[:64]
+
+
+def contact_sender_filter(email, ip):
+    cond = db.func.lower(Contact.email) == email.lower()
+    return db.or_(cond, Contact.ip_address == ip) if ip else cond
+
+
+def is_blocked(email, ip):
+    email = email.lower()
+    if email in ENV_BLOCKED_EMAILS or (ip and ip in ENV_BLOCKED_IPS):
+        return True
+    conds = [db.and_(BlockedSender.kind == 'email', BlockedSender.value == email)]
+    if ip:
+        conds.append(db.and_(BlockedSender.kind == 'ip', BlockedSender.value == ip))
+    return BlockedSender.query.filter(db.or_(*conds)).first() is not None
+
+
+def contact_rejection_reason(email, message, ip):
+    """Return why a submission should be silently dropped, or None to accept it."""
+    if request.form.get('website'):   # honeypot: hidden field only bots fill in
+        return 'honeypot'
+    if is_blocked(email, ip):
+        return 'blocked'
+    now = datetime.utcnow()
+    sender = contact_sender_filter(email, ip)
+    if Contact.query.filter(sender, Contact.created_at >= now - CONTACT_RATE_WINDOW).count() >= CONTACT_RATE_LIMIT:
+        return 'rate-limited'
+    if Contact.query.filter(sender, Contact.message == message,
+                            Contact.created_at >= now - CONTACT_DUP_WINDOW).first():
+        return 'duplicate'
+    return None
+
+
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
     if request.method == 'POST':
-        c = Contact(
-            name    = request.form.get('name', '').strip(),
-            email   = request.form.get('email', '').strip(),
-            phone   = request.form.get('phone', '').strip(),
-            subject = request.form.get('subject', '').strip(),
-            message = request.form.get('message', '').strip(),
-        )
-        db.session.add(c)
-        db.session.commit()
+        name    = request.form.get('name', '').strip()[:100]
+        email   = request.form.get('email', '').strip()[:100]
+        phone   = request.form.get('phone', '').strip()[:20]
+        subject = request.form.get('subject', '').strip()[:200]
+        message = request.form.get('message', '').strip()[:5000]
+        ip      = client_ip()
+
+        if not name or not email or not message:
+            flash('Please fill in your name, email and message.', 'error')
+            return redirect(url_for('contact'))
+
+        reason = contact_rejection_reason(email, message, ip)
+        if reason:
+            # Show the normal success message so spammers get no signal they were filtered
+            print(f'[CONTACT] Dropped submission ({reason}) from {email} / {ip}')
+        else:
+            db.session.add(Contact(name=name, email=email, phone=phone,
+                                   subject=subject, message=message, ip_address=ip))
+            db.session.commit()
         flash('Thank you! Your message has been sent. We will be in touch shortly.', 'success')
         return redirect(url_for('contact'))
     return render_template('contact.html')
@@ -921,7 +988,35 @@ def admin_contacts():
     contacts = Contact.query.order_by(Contact.created_at.desc()).all()
     Contact.query.filter_by(status='unread').update({'status': 'read'})
     db.session.commit()
-    return render_template('admin/contacts.html', contacts=contacts)
+    blocked  = BlockedSender.query.order_by(BlockedSender.created_at.desc()).all()
+    return render_template('admin/contacts.html', contacts=contacts, blocked=blocked)
+
+
+@app.route('/admin/contacts/block/<int:cid>', methods=['POST'])
+@admin_required
+def admin_block_contact(cid):
+    """Block a message's sender (email + IP) and delete all of their messages."""
+    c = Contact.query.get_or_404(cid)
+    email = (c.email or '').strip().lower()
+    ip    = c.ip_address
+    for kind, value in (('email', email), ('ip', ip)):
+        if value and not BlockedSender.query.filter_by(kind=kind, value=value).first():
+            db.session.add(BlockedSender(kind=kind, value=value, reason=f'{c.name} (message #{c.id})'))
+    removed = Contact.query.filter(contact_sender_filter(email, ip)).delete(synchronize_session=False)
+    db.session.commit()
+    flash(f'Blocked {email}{" / " + ip if ip else ""} and deleted {removed} message(s).', 'success')
+    return redirect(url_for('admin_contacts'))
+
+
+@app.route('/admin/blocked/delete/<int:bid>', methods=['POST'])
+@admin_required
+def admin_unblock(bid):
+    b = BlockedSender.query.get_or_404(bid)
+    value = b.value
+    db.session.delete(b)
+    db.session.commit()
+    flash(f'Unblocked {value}.', 'success')
+    return redirect(url_for('admin_contacts'))
 
 
 @app.route('/admin/contacts/delete/<int:cid>', methods=['POST'])
@@ -1179,6 +1274,11 @@ def admin_settings():
 def init_db():
     with app.app_context():
         db.create_all()
+        # Lightweight migration: add contact.ip_address to databases created before it existed
+        cols = [row[1] for row in db.session.execute(db.text('PRAGMA table_info(contact)'))]
+        if 'ip_address' not in cols:
+            db.session.execute(db.text('ALTER TABLE contact ADD COLUMN ip_address VARCHAR(64)'))
+            db.session.commit()
         if not AdminUser.query.first():
             a = AdminUser(username='admin', full_name='Administrator', email='admin@autopowerdealership.com')
             a.set_password('admin123')
