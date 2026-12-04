@@ -336,3 +336,34 @@ document.addEventListener('click', (e) => {
     }
   } catch (err) { /* never block the WhatsApp link on tracking failure */ }
 }, true);
+
+// ── Prevent double submission of public forms ───────────────────
+// A slow response used to tempt visitors into clicking "Send" again,
+// creating duplicate messages / orders / applications.
+if (!location.pathname.startsWith('/admin')) {
+  document.addEventListener('submit', e => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || (form.method || '').toLowerCase() !== 'post') return;
+    if (form.dataset.submitting === '1') { e.preventDefault(); return; }
+    // Defer so other handlers (confirm dialogs, validation) can cancel first,
+    // and so the clicked button's name/value is still sent.
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      form.dataset.submitting = '1';
+      form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])').forEach(b => {
+        b.disabled = true;
+        if (b.tagName === 'BUTTON') { b.dataset.label = b.innerHTML; b.innerHTML = 'Sending…'; }
+      });
+    }, 0);
+  });
+  // Re-enable if the user comes back via the browser's Back button (bfcache)
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-submitting="1"]').forEach(form => {
+      delete form.dataset.submitting;
+      form.querySelectorAll('button[disabled], input[type="submit"][disabled]').forEach(b => {
+        b.disabled = false;
+        if (b.dataset.label) b.innerHTML = b.dataset.label;
+      });
+    });
+  });
+}

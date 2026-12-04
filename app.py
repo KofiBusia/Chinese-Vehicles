@@ -84,13 +84,39 @@ SMTP_HOST     = 'smtp.gmail.com'
 SMTP_PORT     = 587
 SMTP_USER     = os.environ.get('SMTP_USER', '')
 SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', '')
+SMTP_TIMEOUT  = 20   # seconds; without it a slow/blocked SMTP server hangs forever
+
+
+def send_email_in_background(fn, *objs):
+    """Run an email-notification function off the request thread.
+
+    Notification emails used to be sent inline, after the record was saved.
+    When Gmail was slow or unreachable the request hung until gunicorn killed
+    the worker: the visitor saw an error although their submission had been
+    saved, so they submitted again, and the admin got the same message over
+    and over. The record is re-loaded inside the thread because the request's
+    ORM objects must not be used from another thread."""
+    refs = [(type(o), o.id) for o in objs]
+
+    def _run():
+        with app.app_context():
+            try:
+                loaded = [db.session.get(cls, oid) for cls, oid in refs]
+                if all(o is not None for o in loaded):
+                    fn(*loaded)
+            except Exception as e:
+                print(f'[EMAIL] Background {fn.__name__} failed: {e}')
+            finally:
+                db.session.remove()
+
+    threading.Thread(target=_run, daemon=True).start()
 
 
 def _smtp_connect():
     """Open+authenticate one SMTP connection, for reuse across a batch of sends.
     Opening a fresh connection per email trips Gmail's abuse/rate limiting on
     bulk sends ("Connection unexpectedly closed")."""
-    server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20)
+    server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT)
     server.ehlo()
     server.starttls()
     server.login(SMTP_USER, SMTP_PASSWORD)
@@ -221,7 +247,7 @@ Submitted : {app_obj.created_at.strftime('%d %B %Y at %H:%M UTC')}
         msg['Cc']      = ', '.join(cc_addrs)
         msg.attach(MIMEText(body, 'plain'))
 
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo()
             server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
@@ -360,6 +386,16 @@ class Contact(db.Model):
     sp_phone   = db.Column(db.String(20))
     reply_text = db.Column(db.Text)
     replied_at = db.Column(db.DateTime)
+    ip_address = db.Column(db.String(64))
+
+
+class BlockedSender(db.Model):
+    """Email addresses / IPs whose contact-form messages are silently dropped."""
+    id         = db.Column(db.Integer, primary_key=True)
+    kind       = db.Column(db.String(10), nullable=False)   # 'email' | 'ip'
+    value      = db.Column(db.String(200), nullable=False, index=True)
+    reason     = db.Column(db.String(200))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
 class CarOrder(db.Model):
@@ -747,7 +783,7 @@ Submitted : {order.created_at.strftime('%d %B %Y at %H:%M UTC')}
         msg['From']    = SMTP_USER
         msg['To']      = ', '.join(NOTIFY_EMAILS)
         msg.attach(MIMEText(body, 'plain'))
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, NOTIFY_EMAILS, msg.as_string())
@@ -789,7 +825,7 @@ Please follow up with this customer as soon as possible.
         msg['From']    = SMTP_USER
         msg['To']      = ', '.join(NOTIFY_EMAILS)
         msg.attach(MIMEText(body, 'plain'))
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, NOTIFY_EMAILS, msg.as_string())
@@ -849,7 +885,7 @@ chinacarsinghana.com · Accra, Ghana
         msg_sp['To']      = sp.email
         msg_sp.attach(MIMEText(sp_body, 'plain'))
 
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, [sp.email], msg_sp.as_string())
@@ -881,7 +917,7 @@ https://chinacarsinghana.com/admin/salespersons
         msg_admin['To']      = ', '.join(NOTIFY_EMAILS)
         msg_admin.attach(MIMEText(admin_body, 'plain'))
 
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo(); server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
             server.sendmail(SMTP_USER, NOTIFY_EMAILS, msg_admin.as_string())
@@ -941,7 +977,7 @@ chinacarsinghana.com · Accra, Ghana
                 msg.attach(MIMEText(body, 'plain'))
 
                 try:
-                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                         server.ehlo(); server.starttls()
                         server.login(SMTP_USER, SMTP_PASSWORD)
                         server.sendmail(SMTP_USER, [sp.email], msg.as_string())
@@ -1015,7 +1051,7 @@ chinacarsinghana.com · Accra, Ghana
                 msg['To']      = a.email
                 msg.attach(MIMEText(body, 'plain'))
                 try:
-                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                         server.ehlo(); server.starttls()
                         server.login(SMTP_USER, SMTP_PASSWORD)
                         server.sendmail(SMTP_USER, [a.email], msg.as_string())
@@ -1074,7 +1110,7 @@ chinacarsinghana.com · Accra, Ghana
                 msg['To']      = a.email
                 msg.attach(MIMEText(body, 'plain'))
                 try:
-                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                         server.ehlo(); server.starttls()
                         server.login(SMTP_USER, SMTP_PASSWORD)
                         server.sendmail(SMTP_USER, [a.email], msg.as_string())
@@ -1439,7 +1475,7 @@ def loan():
         )
         db.session.add(app_obj)
         db.session.commit()
-        send_loan_notification(app_obj)
+        send_email_in_background(send_loan_notification, app_obj)
         flash('Your loan application has been submitted successfully! We will contact you within 24–48 hours.', 'success')
         return redirect(url_for('loan'))
 
@@ -1478,14 +1514,73 @@ def api_whatsapp_click():
     return jsonify({'ok': True})
 
 
+# ── Contact-form spam protection ── #
+CONTACT_RATE_LIMIT  = 3                      # max messages ...
+CONTACT_RATE_WINDOW = timedelta(minutes=10)  # ... per IP or email within this window
+CONTACT_DUP_WINDOW  = timedelta(hours=24)    # identical message text from same sender is dropped
+
+# Permanent blocks set in Render's Environment tab (comma-separated)
+ENV_BLOCKED_EMAILS = {e.strip().lower() for e in os.environ.get('BLOCKED_EMAILS', '').split(',') if e.strip()}
+ENV_BLOCKED_IPS    = {i.strip() for i in os.environ.get('BLOCKED_IPS', '').split(',') if i.strip()}
+
+
+def client_ip():
+    """Real visitor IP behind Cloudflare / Render's proxy."""
+    ip = (request.headers.get('CF-Connecting-IP')
+          or request.headers.get('X-Forwarded-For', '').split(',')[0]
+          or request.remote_addr or '')
+    return ip.strip()[:64]
+
+
+def contact_sender_filter(email, ip):
+    cond = db.func.lower(Contact.email) == email.lower()
+    return db.or_(cond, Contact.ip_address == ip) if ip else cond
+
+
+def is_blocked_sender(email, ip):
+    email = email.lower()
+    if email in ENV_BLOCKED_EMAILS or (ip and ip in ENV_BLOCKED_IPS):
+        return True
+    conds = [db.and_(BlockedSender.kind == 'email', BlockedSender.value == email)]
+    if ip:
+        conds.append(db.and_(BlockedSender.kind == 'ip', BlockedSender.value == ip))
+    return BlockedSender.query.filter(db.or_(*conds)).first() is not None
+
+
+def contact_spam_reason(email, message, ip):
+    """Return why a submission should be silently dropped, or None to accept it."""
+    if request.form.get('website'):   # honeypot: hidden field only bots fill in
+        return 'honeypot'
+    if is_blocked_sender(email, ip):
+        return 'blocked'
+    now    = datetime.utcnow()
+    sender = contact_sender_filter(email, ip)
+    if Contact.query.filter(sender, Contact.created_at >= now - CONTACT_RATE_WINDOW).count() >= CONTACT_RATE_LIMIT:
+        return 'rate-limited'
+    if Contact.query.filter(sender, Contact.message == message,
+                            Contact.created_at >= now - CONTACT_DUP_WINDOW).first():
+        return 'duplicate-text'
+    return None
+
+
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
     if request.method == 'POST':
-        email   = request.form.get('email', '').strip()
-        subject = request.form.get('subject', '').strip()
+        email   = request.form.get('email', '').strip()[:100]
+        subject = request.form.get('subject', '').strip()[:200]
+        message = request.form.get('message', '').strip()[:5000]
+        ip      = client_ip()
         if not EMAIL_RE.match(email):
             flash('The email address looks invalid — please check it (e.g. name@example.com).', 'error')
             return render_template('contact.html')
+
+        spam = contact_spam_reason(email, message, ip)
+        if spam:
+            # Normal success message so spammers get no signal they were filtered;
+            # nothing is stored and no alert email goes out.
+            print(f'[CONTACT] Dropped submission ({spam}) from {email} / {ip}')
+            flash('Thank you! Your message has been sent. We will be in touch shortly.', 'success')
+            return redirect(url_for('contact'))
 
         # Duplicate = the same request (same email + same subject) still
         # awaiting a reply — mirrors the loan application's duplicate check.
@@ -1507,18 +1602,19 @@ def contact():
 
         sp_code, sp_name, sp_phone = _sp_session()
         c = Contact(
-            name     = request.form.get('name', '').strip(),
-            email    = email,
-            phone    = request.form.get('phone', '').strip(),
-            subject  = subject,
-            message  = request.form.get('message', '').strip(),
-            sp_code  = sp_code,
-            sp_name  = sp_name,
-            sp_phone = sp_phone,
+            name       = request.form.get('name', '').strip()[:100],
+            email      = email,
+            phone      = request.form.get('phone', '').strip()[:20],
+            subject    = subject,
+            message    = message,
+            sp_code    = sp_code,
+            sp_name    = sp_name,
+            sp_phone   = sp_phone,
+            ip_address = ip,
         )
         db.session.add(c)
         db.session.commit()
-        send_new_contact_alert(c)
+        send_email_in_background(send_new_contact_alert, c)
         flash('Thank you! Your message has been sent. We will be in touch shortly.', 'success')
         return redirect(url_for('contact'))
     return render_template('contact.html')
@@ -1576,7 +1672,7 @@ def order_vehicle(vid):
         )
         db.session.add(order)
         db.session.commit()
-        send_order_notification(order, vehicle)
+        send_email_in_background(send_order_notification, order, vehicle)
         order_type_label = 'test drive' if order.order_type == 'test_drive' else 'order'
         flash(
             f'Your {order_type_label} request for the {vehicle.name} has been submitted! '
@@ -2289,7 +2385,7 @@ Pending/Processing  : {pending_count}
         msg['From']    = SMTP_USER
         msg['To']      = HEAD_OF_SALES_EMAIL
         msg.attach(MIMEText(body, 'plain'))
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
             server.ehlo()
             server.starttls()
             server.login(SMTP_USER, SMTP_PASSWORD)
@@ -2391,7 +2487,7 @@ We will be in touch soon. If you have questions, call or WhatsApp us on {BUSINES
 
     def _send():
         try:
-            with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                 server.ehlo(); server.starttls()
                 server.login(SMTP_USER, SMTP_PASSWORD)
                 server.sendmail(SMTP_USER, [recipient], msg.as_string())
@@ -2550,7 +2646,35 @@ def admin_contacts():
     contacts = Contact.query.order_by(Contact.created_at.desc()).all()
     Contact.query.filter_by(status='unread').update({'status': 'read'})
     db.session.commit()
-    return render_template('admin/contacts.html', contacts=contacts)
+    blocked  = BlockedSender.query.order_by(BlockedSender.created_at.desc()).all()
+    return render_template('admin/contacts.html', contacts=contacts, blocked=blocked)
+
+
+@app.route('/admin/contacts/block/<int:cid>', methods=['POST'])
+@admin_required
+def admin_block_contact(cid):
+    """Block a message's sender (email + IP) and delete all of their messages."""
+    c = Contact.query.get_or_404(cid)
+    email = (c.email or '').strip().lower()
+    ip    = c.ip_address
+    for kind, value in (('email', email), ('ip', ip)):
+        if value and not BlockedSender.query.filter_by(kind=kind, value=value).first():
+            db.session.add(BlockedSender(kind=kind, value=value, reason=f'{c.name} (message #{c.id})'[:200]))
+    removed = Contact.query.filter(contact_sender_filter(email, ip)).delete(synchronize_session=False)
+    db.session.commit()
+    flash(f'Blocked {email}{" / IP " + ip if ip else ""} and deleted {removed} message(s) from them.', 'success')
+    return redirect(url_for('admin_contacts'))
+
+
+@app.route('/admin/blocked/delete/<int:bid>', methods=['POST'])
+@admin_required
+def admin_unblock_sender(bid):
+    b = BlockedSender.query.get_or_404(bid)
+    value = b.value
+    db.session.delete(b)
+    db.session.commit()
+    flash(f'Unblocked {value}.', 'success')
+    return redirect(url_for('admin_contacts'))
 
 
 @app.route('/admin/whatsapp-inquiries')
@@ -2590,8 +2714,9 @@ def admin_refer_unanswered_contacts():
         flash('SMTP not configured — no emails sent.', 'error')
         return redirect(url_for('admin_contacts'))
 
+    # Only messages that never got a reply (replied customers were being re-emailed)
     contact_ids = [c.id for c in Contact.query.filter(
-        Contact.status != 'referred_to_anthony'
+        Contact.status.notin_(['referred_to_anthony', 'replied'])
     ).all()]
     if not contact_ids:
         flash('No messages found to refer — everyone has already been referred.', 'success')
@@ -2690,7 +2815,7 @@ def admin_reply_contact(cid):
             msg['From']    = SMTP_USER
             msg['To']      = c.email
             msg.attach(MIMEText(body, 'plain'))
-            with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                 server.ehlo()
                 server.starttls()
                 server.login(SMTP_USER, SMTP_PASSWORD)
@@ -2735,7 +2860,7 @@ def admin_add_salesperson():
         db.session.add(sp)
         db.session.commit()
         if sp.email:
-            send_salesperson_welcome(sp)
+            send_email_in_background(send_salesperson_welcome, sp)
             flash(f'Salesperson "{sp.full_name}" added (code {sp.code}) — welcome email sent.', 'success')
         else:
             flash(f'Salesperson "{sp.full_name}" added with code {sp.code}.', 'success')
@@ -2893,7 +3018,7 @@ def sales_register(token=None):
             db.session.commit()
             # Email the salesperson their code + admin notification
             if email:
-                send_salesperson_welcome(sp)
+                send_email_in_background(send_salesperson_welcome, sp)
                 flash(f'Registration successful! Your code is {code}. Check your email for login details.', 'success')
             else:
                 flash(f'Registration successful! Your code is {code}. Please log in.', 'success')
@@ -2983,7 +3108,7 @@ def admin_team_email():
                 part.add_header('Content-Disposition', 'attachment', filename=attachment_filename)
                 msg.attach(part)
             try:
-                with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                     server.ehlo(); server.starttls()
                     server.login(SMTP_USER, SMTP_PASSWORD)
                     server.sendmail(SMTP_USER, [sp.email], msg.as_string())
@@ -3657,7 +3782,7 @@ www.chinacarsinghana.com · Accra, Ghana
             msg.attach(part)
 
             try:
-                with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                     server.ehlo(); server.starttls()
                     server.login(SMTP_USER, SMTP_PASSWORD)
                     server.sendmail(SMTP_USER, [sp.email], msg.as_string())
@@ -3734,7 +3859,7 @@ China Cars in Ghana — Sales Team
                     msg.attach(MIMEText(body, 'plain'))
                     def _send():
                         try:
-                            with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=SMTP_TIMEOUT) as server:
                                 server.ehlo(); server.starttls()
                                 server.login(SMTP_USER, SMTP_PASSWORD)
                                 server.sendmail(SMTP_USER, [sp.email], msg.as_string())
@@ -4080,6 +4205,17 @@ def init_db():
     try:
         with app.app_context():
             db.create_all()
+
+            # contact.ip_address — checked via the inspector so it works on both
+            # Postgres (Render) and SQLite (local), in its own transaction.
+            try:
+                contact_cols = {c['name'] for c in db.inspect(db.engine).get_columns('contact')}
+                if 'ip_address' not in contact_cols:
+                    db.session.execute(db.text('ALTER TABLE contact ADD COLUMN ip_address VARCHAR(64)'))
+                    db.session.commit()
+            except Exception as e:
+                db.session.rollback()
+                print(f'[INIT] contact.ip_address migration warning: {e}')
 
             # Add new columns to existing tables (safe — IF NOT EXISTS skips if already present)
             migrations = [
